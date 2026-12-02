@@ -2055,5 +2055,884 @@
     return escapeHtml(str);
   }
 </script>
+
+<!-- ROZŠÍRENIE HELMCORE V2: IČO, FOTKY, PRAVIDELNÉ KONTROLY, AKU/HDD & QR ŠTÍTKY -->
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<style>
+  .ico-lookup-wrap { display: flex; gap: 6px; align-items: stretch; }
+  .ico-lookup-wrap input { flex: 1; }
+  .photo-grid-ui {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .photo-item-ui {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .photo-item-ui img {
+    width: 100%;
+    height: 125px;
+    object-fit: cover;
+    border-radius: 5px;
+    background: #000;
+  }
+  .life-pill {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    margin-top: 6px;
+  }
+  .life-ok { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid #10b981; }
+  .life-warn { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid #f59e0b; }
+  .life-exp { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid #ef4444; }
+
+  @media print {
+    .pdf-photo-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .pdf-photo-card {
+      border: 1px solid #94a3b8;
+      border-radius: 5px;
+      padding: 6px;
+      text-align: center;
+      page-break-inside: avoid;
+    }
+    .pdf-photo-card img {
+      width: 100%;
+      height: 60mm;
+      object-fit: contain;
+      background: #f8fafc;
+      border-radius: 3px;
+    }
+    .pdf-photo-caption {
+      font-size: 8.5pt;
+      font-weight: 600;
+      margin-top: 4px;
+      color: #1e293b;
+    }
+
+    /* QR SERVISNÉ ŠTÍTKY */
+    .qr-sheet-grid-lg {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8mm;
+      margin-bottom: 8mm;
+    }
+    .qr-sheet-grid-sm {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 5mm;
+    }
+    .qr-cut-box {
+      border: 1px dashed #94a3b8;
+      padding: 2.5mm;
+      page-break-inside: avoid;
+    }
+    .qr-sticker {
+      border: 2px solid #111;
+      border-radius: 4px;
+      overflow: hidden;
+      background: #fff;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .qr-sticker-head {
+      background: #111;
+      color: #d4af37;
+      padding: 4px 8px;
+      font-weight: 900;
+      font-size: 9pt;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2.5px solid #d4af37;
+    }
+    .qr-sticker-body {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      font-size: 8pt;
+      line-height: 1.32;
+    }
+    .qr-svg-wrap {
+      width: 26mm;
+      height: 26mm;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .qr-svg-wrap svg { width: 100% !important; height: 100% !important; }
+    .qr-svg-sm { width: 19mm; height: 19mm; flex-shrink: 0; }
+    .qr-svg-sm svg { width: 100% !important; height: 100% !important; }
+  }
+</style>
+
+<script>
+  window._attachedPhotos = [];
+
+  window.addEventListener("DOMContentLoaded", function() {
+    if (window.qrcode && window.TextEncoder) {
+      window.qrcode.stringToBytes = function(s) {
+        return Array.from(new TextEncoder().encode(s));
+      };
+    }
+    injectV2Interface();
+    initV2Defaults();
+  });
+
+  function generateInspNumber() {
+    var d = new Date();
+    var yyyy = d.getFullYear();
+    var mm = String(d.getMonth() + 1).padStart(2, "0");
+    var rand = String(Math.floor(100 + Math.random() * 900));
+    return "SV-" + yyyy + "-" + mm + rand;
+  }
+
+  function injectV2Interface() {
+    // 1. Tlačidlo IČO lupy vedľa poľa #cliIco
+    var cliIcoInput = document.getElementById("cliIco");
+    if (cliIcoInput && cliIcoInput.parentElement) {
+      var wrap = document.createElement("div");
+      wrap.className = "ico-lookup-wrap";
+      cliIcoInput.parentElement.insertBefore(wrap, cliIcoInput);
+      wrap.appendChild(cliIcoInput);
+      var icoBtn = document.createElement("button");
+      icoBtn.type = "button";
+      icoBtn.className = "btn-gold";
+      icoBtn.style.padding = "6px 10px";
+      icoBtn.style.whiteSpace = "nowrap";
+      icoBtn.title = "Automaticky načítať názov a adresu firmy podľa IČO";
+      icoBtn.innerHTML = "🔍 IČO";
+      icoBtn.onclick = lookupCompanyByIco;
+      wrap.appendChild(icoBtn);
+    }
+
+    // 2. Horné tlačidlá (PDF Kontrola & QR Štítky)
+    var actionsBar = document.querySelector(".topbar .actions");
+    if (actionsBar) {
+      var btnInsp = document.createElement("button");
+      btnInsp.type = "button";
+      btnInsp.style.borderColor = "var(--gold)";
+      btnInsp.innerHTML = "🛠️ PDF Kontrola";
+      btnInsp.title = "Vytlačiť Protokol z pravidelnej kontroly / Servisný výkaz";
+      btnInsp.onclick = function() { printMode("inspection"); };
+
+      var btnQr = document.createElement("button");
+      btnQr.type = "button";
+      btnQr.innerHTML = "🏷️ QR Štítky";
+      btnQr.title = "Vytlačiť servisné QR štítky na ústredňu a RACK";
+      btnQr.onclick = function() { printMode("qrlabel"); };
+
+      actionsBar.insertBefore(btnInsp, actionsBar.lastElementChild);
+      actionsBar.insertBefore(btnQr, actionsBar.lastElementChild);
+    }
+
+    // 3. Fotodokumentácia do záložky 3 (Protokol)
+    var tabProtocol = document.getElementById("tabProtocol");
+    if (tabProtocol) {
+      var photoSection = document.createElement("div");
+      photoSection.style.marginTop = "16px";
+      photoSection.style.paddingTop = "14px";
+      photoSection.style.borderTop = "1px solid var(--border)";
+      photoSection.innerHTML =
+        '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">' +
+          '<strong style="color:var(--gold); font-size:14px;">📷 Fotodokumentácia montáže (ochrana pri odovzdaní RACKu / ústrední)</strong>' +
+          '<div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">' +
+            '<label style="margin:0; display:inline-flex; align-items:center; gap:5px; color:var(--text); cursor:pointer;">' +
+              '<input type="checkbox" id="includePhotosChk" checked style="accent-color:var(--gold);" /> Priložiť fotky do PDF' +
+            '</label>' +
+            '<label class="btn btn-gold" style="margin:0; color:#000;">📷 Odfotiť mobilom' +
+              '<input type="file" accept="image/*" capture="environment" onchange="handlePhotosSelected(event)" style="display:none;" />' +
+            '</label>' +
+            '<label class="btn" style="margin:0; color:var(--text);">🖼️ Z galérie (viac foto)' +
+              '<input type="file" accept="image/*" multiple onchange="handlePhotosSelected(event)" style="display:none;" />' +
+            '</label>' +
+          '</div>' +
+        '</div>' +
+        '<div id="photoGalleryGrid" class="photo-grid-ui"></div>';
+      tabProtocol.appendChild(photoSection);
+    }
+
+    // 4. Nová záložka č. 6: Pravidelná kontrola, AKU/HDD & QR štítok
+    var tabsBar = document.querySelector(".tabs");
+    var mainContainer = document.querySelector("main.container");
+    if (tabsBar && mainContainer) {
+      var tabBtn6 = document.createElement("button");
+      tabBtn6.type = "button";
+      tabBtn6.id = "tabBtnExtra";
+      tabBtn6.className = "tab-btn";
+      tabBtn6.innerHTML = "6. Pravidelná kontrola, AKU & QR";
+      tabBtn6.onclick = function() { switchTab("tabExtra", tabBtn6); };
+      tabsBar.appendChild(tabBtn6);
+
+      var sec6 = document.createElement("section");
+      sec6.id = "tabExtra";
+      sec6.className = "tab-panel card";
+      sec6.innerHTML =
+        '<div class="card-title">' +
+          '<span>🛠️ Protokol z pravidelnej kontroly / Servisný výkaz, Životnosť AKU/HDD & QR Štítky</span>' +
+          '<div style="display:flex; gap:8px; flex-wrap:wrap;">' +
+            '<button type="button" class="btn-ok" onclick="markInspectionCompletedNow()">✅ Zapísať vykonanú kontrolu (+ posunúť termín)</button>' +
+            '<button type="button" class="btn-gold" onclick="printMode(\'inspection\')">🖨️ Vytlačiť PDF Protokol z kontroly</button>' +
+          '</div>' +
+        '</div>' +
+
+        /* A) AKU A HDD ŽIVOTNOSŤ */
+        '<div style="background:var(--card-2); padding:12px; border-radius:8px; border:1px solid var(--border); margin-bottom:14px;">' +
+          '<strong style="color:var(--gold); display:block; margin-bottom:8px;">🔋 Sledovanie výmeny batérií (AKU) a pevných diskov (HDD)</strong>' +
+          '<div class="grid g-4">' +
+            '<div>' +
+              '<label>Dátum montáže AKU (batérií)</label>' +
+              '<input type="date" id="akuInstallDate" onchange="updateLifespanBadges()" />' +
+            '</div>' +
+            '<div>' +
+              '<label>Životnosť AKU (mesiace)</label>' +
+              '<select id="akuLifeMonths" onchange="updateLifespanBadges()">' +
+                '<option value="48" selected>48 mesiacov (4 roky – štandard)</option>' +
+                '<option value="36">36 mesiacov (3 roky – náročná prev.)</option>' +
+                '<option value="24">24 mesiacov (2 roky)</option>' +
+              '</select>' +
+            '</div>' +
+            '<div>' +
+              '<label>Dátum montáže HDD (pre CCTV)</label>' +
+              '<input type="date" id="hddInstallDate" onchange="updateLifespanBadges()" />' +
+            '</div>' +
+            '<div>' +
+              '<label>Životnosť HDD (mesiace)</label>' +
+              '<select id="hddLifeMonths" onchange="updateLifespanBadges()">' +
+                '<option value="48" selected>48 mesiacov (4 roky)</option>' +
+                '<option value="36">36 mesiacov (3 roky – 24/7 záznam)</option>' +
+                '<option value="60">60 mesiacov (5 rokov)</option>' +
+                '<option value="0">Nesledovať HDD (bez kamier)</option>' +
+              '</select>' +
+            '</div>' +
+          '</div>' +
+          '<div id="lifespanBadgesBox" style="display:flex; gap:10px; flex-wrap:wrap; margin-top:6px;"></div>' +
+        '</div>' +
+
+        /* B) PROTOKOL Z KONTROLY / SERVISNÝ VÝKAZ */
+        '<div style="background:var(--card-2); padding:12px; border-radius:8px; border:1px solid var(--border); margin-bottom:14px;">' +
+          '<strong style="color:var(--gold); display:block; margin-bottom:8px;">📋 Údaje pre Protokol z pravidelnej kontroly / Servisný výkaz (podklad k faktúre)</strong>' +
+          '<div class="grid g-3" style="margin-bottom:10px;">' +
+            '<div>' +
+              '<label>Číslo servisného výkazu / protokolu</label>' +
+              '<input type="text" id="inspNumber" />' +
+            '</div>' +
+            '<div>' +
+              '<label>Dátum vykonania kontroly</label>' +
+              '<input type="date" id="inspDate" />' +
+            '</div>' +
+            '<div>' +
+              '<label>Druh vykonanej kontroly / zásahu</label>' +
+              '<select id="inspType">' +
+                '<option value="Štvrťročná odborná kontrola (§ 15 vyhl. MV SR č. 726/2002 Z. z.)">Štvrťročná kontrola EPS / HSP (§ 15 vyhl. 726/2002)</option>' +
+                '<option value="Ročná odborná kontrola a funkčná skúška (§ 15 vyhl. MV SR č. 726/2002 Z. z.)">Ročná odborná kontrola EPS / HSP</option>' +
+                '<option value="Pravidelná ročná profylaktická kontrola a údržba">Ročná profylaktická kontrola (EZS / CCTV / VTO / RACK)</option>' +
+                '<option value="Mimoriadny servisný výkaz / Odstránenie poruchy">Mimoriadny servisný zásah / Oprava poruchy</option>' +
+              '</select>' +
+            '</div>' +
+          '</div>' +
+          '<div class="grid g-2" style="margin-bottom:10px;">' +
+            '<div>' +
+              '<label>Namerané hodnoty záložných zdrojov a AKU pri kontrole</label>' +
+              '<input type="text" id="inspBatteryMeasured" placeholder="napr. Sieť 230V OK, nabíjanie 27,4 V, záťažový test AKU – VYHOVUJE" value="Sieťové napájanie 230 V OK, dobíjanie v norme, záťažový test AKU – VYHOVUJE" />' +
+            '</div>' +
+            '<div>' +
+              '<label>Stav záznamu CCTV / HDD / prenosu poplachu a čistoty prvkov</label>' +
+              '<input type="text" id="inspHddStatus" placeholder="napr. S.M.A.R.T. disku OK, optika kamier vyčistená, prenos OK" value="Optika a prvky vyčistené, prenos poplachových stavov a záznam – VYHOVUJE" />' +
+            '</div>' +
+            '<div>' +
+              '<label>Popis vykonaných prác a zistené skutočnosti</label>' +
+              '<textarea id="inspWorkDone">Vykonaná odborná funkčná skúška ústredne a koncových prvkov, kontrola slučiek/zón, test záložného napájania, vyčistenie prvkov a zápis do prevádzkovej dokumentácie.</textarea>' +
+            '</div>' +
+            '<div>' +
+              '<label>Spotrebovaný materiál / vymenené diely / viacpráce na fakturáciu</label>' +
+              '<textarea id="inspExtraMaterial">Bez spotrebovaného materiálu navyše (práce v rozsahu pravidelnej kontroly).</textarea>' +
+            '</div>' +
+          '</div>' +
+          '<div>' +
+            '<label>Celkový záver odbornej kontroly</label>' +
+            '<select id="inspResult" style="font-weight:700; border-color:var(--gold);">' +
+              '<option value="Zariadenie je plne funkčné, bez zjavných závad a SCHOPNÉ ĎALŠEJ PREVÁDZKY.">✅ Zariadenie je funkčné a SCHOPNÉ ĎALŠEJ PREVÁDZKY</option>' +
+              '<option value="Zariadenie je SCHOPNÉ PREVÁDZKY S VÝHRADAMI (nutné odstrániť uvedené nedostatky).">⚠️ SCHOPNÉ PREVÁDZKY S VÝHRADAMI (viď zistené závady)</option>' +
+              '<option value="Zariadenie je NESCHOPNÉ BEZPEČNEJ PREVÁDZKY – nutný okamžitý servisný zásah!">❌ NESCHOPNÉ PREVÁDZKY – nutná oprava!</option>' +
+            '</select>' +
+          '</div>' +
+        '</div>' +
+
+        /* C) QR ŠTÍTKY NA ÚSTREDŇU / RACK */
+        '<div style="background:var(--card-2); padding:12px; border-radius:8px; border:1px solid var(--border);">' +
+          '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">' +
+            '<strong style="color:var(--gold);">🏷️ QR Servisná vizitka / Štítok na ústredňu a RACK</strong>' +
+            '<button type="button" class="btn-gold" onclick="printMode(\'qrlabel\')">🏷️ Tlačiť hárok QR štítkov (A4)</button>' +
+          '</div>' +
+          '<label>Krátka poznámka na štítok (voliteľné – napr. číslo rozvádzača, umiestnenie kľúča)</label>' +
+          '<input type="text" id="qrCustomNote" placeholder="napr. Hlavná ústredňa č. 1 / Kľúč u správcu" />' +
+        '</div>';
+
+      mainContainer.appendChild(sec6);
+    }
+
+    // 5. Filter na batérie v modale Archívu
+    var filterBar = document.querySelector("#dbModal .filter-bar");
+    if (filterBar) {
+      var btnBat = document.createElement("button");
+      btnBat.type = "button";
+      btnBat.id = "flt_battery";
+      btnBat.innerHTML = "🔋 Výmena AKU / HDD";
+      btnBat.onclick = function() { setArchiveFilter("battery"); };
+      filterBar.appendChild(btnBat);
+    }
+  }
+
+  function initV2Defaults() {
+    var todayStr = new Date().toISOString().split("T")[0];
+    if (document.getElementById("akuInstallDate")) {
+      document.getElementById("akuInstallDate").value = document.getElementById("handoverDate").value || todayStr;
+      document.getElementById("hddInstallDate").value = document.getElementById("handoverDate").value || todayStr;
+      document.getElementById("inspDate").value = todayStr;
+      document.getElementById("inspNumber").value = generateInspNumber();
+    }
+    renderPhotoGallery();
+    updateLifespanBadges();
+  }
+
+  // ================= 1. VYHĽADANIE FIRMY PODĽA IČO (RPO ŠÚ SR) =================
+  async function fetchJsonCorsSafe(url) {
+    var urls = [
+      url,
+      "https://api.allorigins.win/raw?url=" + encodeURIComponent(url),
+      "https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(url)
+    ];
+    for (var i = 0; i < urls.length; i++) {
+      try {
+        var r = await fetch(urls[i]);
+        if (r.ok) return await r.json();
+      } catch (e) {}
+    }
+    return null;
+  }
+
+  async function lookupCompanyByIco() {
+    var icoField = document.getElementById("cliIco");
+    var raw = icoField.value.replace(/\D/g, "");
+    if (raw.length < 6) {
+      alert("Zadaj najprv platné 8-miestne IČO do poľa IČO (napr. 57475393) a klikni na 🔍 IČO.");
+      icoField.focus();
+      return;
+    }
+    if (raw.length === 7) raw = "0" + raw;
+
+    var origPlaceholder = icoField.placeholder;
+    icoField.value = "Načítavam z registra...";
+
+    var searchData = await fetchJsonCorsSafe("https://api.statistics.sk/rpo/v1/search?identifier=" + raw);
+    if (!searchData || !searchData.results || !searchData.results.length) {
+      icoField.value = "IČO: " + raw;
+      icoField.placeholder = origPlaceholder;
+      alert("Pre IČO " + raw + " sa nepodarilo automaticky načítať údaje (skontroluj IČO alebo pripojenie na internet).");
+      return;
+    }
+
+    var ent = searchData.results[0];
+    if ((!ent.addresses || !ent.addresses.length) && ent.id) {
+      var detail = await fetchJsonCorsSafe("https://api.statistics.sk/rpo/v1/entity/" + ent.id);
+      if (detail) ent = detail;
+    }
+
+    var names = ent.fullNames || [];
+    var activeNameObj = names.find(function(n) { return !n.validTo; }) || names[names.length - 1];
+    var companyName = activeNameObj ? activeNameObj.value : "";
+
+    var addrs = ent.addresses || [];
+    var activeAddr = addrs.find(function(a) { return !a.validTo; }) || addrs[addrs.length - 1];
+    var formattedAddr = "";
+    if (activeAddr) {
+      var numPart = "";
+      if (activeAddr.regNumber && activeAddr.buildingNumber) numPart = activeAddr.regNumber + "/" + activeAddr.buildingNumber;
+      else if (activeAddr.buildingNumber) numPart = activeAddr.buildingNumber;
+      else if (activeAddr.regNumber) numPart = String(activeAddr.regNumber);
+
+      var cityRaw = (activeAddr.municipality && activeAddr.municipality.value) ? activeAddr.municipality.value : "";
+      var cityClean = cityRaw.replace(/\s*-\s*mestská časť\s*/i, " - ");
+      var psc = (activeAddr.postalCodes && activeAddr.postalCodes[0]) ? activeAddr.postalCodes[0] : "";
+      if (psc.length === 5) psc = psc.slice(0, 3) + " " + psc.slice(3);
+
+      var streetPart = activeAddr.street ? (activeAddr.street + (numPart ? " " + numPart : "")) : (cityClean + (numPart ? " " + numPart : ""));
+      formattedAddr = streetPart + (psc || cityClean ? ", " + (psc ? psc + " " : "") + cityClean : "");
+    }
+
+    if (companyName) document.getElementById("cliName").value = companyName;
+    if (formattedAddr) {
+      document.getElementById("cliAddress").value = formattedAddr;
+      if (!document.getElementById("siteAddress").value.trim()) {
+        document.getElementById("siteAddress").value = formattedAddr;
+      }
+    }
+    icoField.value = "IČO: " + raw;
+  }
+
+  // ================= 2. FOTODOKUMENTÁCIA S KOMPRESIOU =================
+  function compressImageFile(file, callback) {
+    var reader = new FileReader();
+    reader.onload = function(ev) {
+      var img = new Image();
+      img.onload = function() {
+        var maxDim = 1000;
+        var w = img.width;
+        var h = img.height;
+        if (w > maxDim || h > maxDim) {
+          if (w > h) { h = Math.round(h * (maxDim / w)); w = maxDim; }
+          else { w = Math.round(w * (maxDim / h)); h = maxDim; }
+        }
+        var c = document.createElement("canvas");
+        c.width = w;
+        c.height = h;
+        var ctx = c.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+        callback(c.toDataURL("image/jpeg", 0.72));
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function handlePhotosSelected(e) {
+    var files = Array.from(e.target.files || []);
+    if (!files.length) return;
+    files.forEach(function(f) {
+      compressImageFile(f, function(dataUrl) {
+        window._attachedPhotos.push({
+          src: dataUrl,
+          caption: f.name.replace(/\.[^/.]+$/, "").replace(/[-_]/g, " ")
+        });
+        renderPhotoGallery();
+      });
+    });
+    e.target.value = "";
+  }
+
+  function renderPhotoGallery() {
+    var grid = document.getElementById("photoGalleryGrid");
+    if (!grid) return;
+    if (!window._attachedPhotos.length) {
+      grid.innerHTML = '<div style="font-size:12px; color:var(--muted);">Zatiaľ nie sú pridané žiadne fotky montáže.</div>';
+      return;
+    }
+    grid.innerHTML = window._attachedPhotos.map(function(ph, idx) {
+      return '<div class="photo-item-ui">' +
+        '<img src="' + ph.src + '" alt="Foto ' + (idx + 1) + '" />' +
+        '<input type="text" placeholder="Popis (napr. Vyviazaný RACK 9U)" value="' + escapeAttr(ph.caption || '') + '" oninput="window._attachedPhotos[' + idx + '].caption = this.value" />' +
+        '<button type="button" class="btn-danger" style="padding:4px 8px; font-size:11.5px; justify-content:center;" onclick="removePhotoAt(' + idx + ')">✕ Odstrániť foto</button>' +
+      '</div>';
+    }).join("");
+  }
+
+  function removePhotoAt(idx) {
+    window._attachedPhotos.splice(idx, 1);
+    renderPhotoGallery();
+  }
+
+  function buildPhotosAttachmentHtml(d, headerTitle) {
+    if (!d.includePhotosPdf || !d.photos || !d.photos.length) return "";
+    var cards = d.photos.map(function(ph, i) {
+      return '<div class="pdf-photo-card">' +
+        '<img src="' + ph.src + '" alt="Foto" />' +
+        '<div class="pdf-photo-caption">Obr. ' + (i + 1) + ': ' + escapeHtml(ph.caption || 'Skutkový stav pri odovzdaní') + '</div>' +
+      '</div>';
+    }).join("");
+
+    return '<div class="pdf-doc">' +
+      '<div class="pdf-header" style="padding:9px 14px;">' +
+        '<div><h2 style="font-size:13.5pt;">' + escapeHtml(headerTitle) + '</h2>' +
+        '<div style="font-size:8.8pt; color:#d4af37;">Fotodokumentácia skutočného vyhotovenia pri odovzdaní / kontrole</div></div>' +
+        '<div class="doc-meta">Objekt: <strong>' + escapeHtml(d.siteAddress || d.cliName) + '</strong><br/>Dátum: ' + formatDateSk(d.handoverDate) + '</div>' +
+      '</div>' +
+      '<div class="pdf-photo-grid">' + cards + '</div>' +
+    '</div>';
+  }
+
+  // ================= 3. ŽIVOTNOSŤ AKU & HDD =================
+  function calcExpiryInfo(installIso, months) {
+    var m = parseInt(months, 10) || 0;
+    if (!installIso || m <= 0) return null;
+    var dt = new Date(installIso + "T00:00:00");
+    if (isNaN(dt.getTime())) return null;
+    dt.setMonth(dt.getMonth() + m);
+    var expIso = dt.toISOString().split("T")[0];
+    return { expIso: expIso, daysLeft: daysUntil(expIso) };
+  }
+
+  function updateLifespanBadges() {
+    var box = document.getElementById("lifespanBadgesBox");
+    if (!box) return;
+    var akuInfo = calcExpiryInfo(document.getElementById("akuInstallDate").value, document.getElementById("akuLifeMonths").value);
+    var systems = getSelectedSystems();
+    var hddMonths = systems.indexOf("CCTV") !== -1 ? document.getElementById("hddLifeMonths").value : 0;
+    var hddInfo = calcExpiryInfo(document.getElementById("hddInstallDate").value, hddMonths);
+
+    var html = "";
+    if (akuInfo) {
+      var cls = akuInfo.daysLeft < 0 ? "life-exp" : (akuInfo.daysLeft <= 60 ? "life-warn" : "life-ok");
+      var txt = akuInfo.daysLeft < 0
+        ? "🚨 AKU PO ŽIVOTNOSTI (" + formatDateSk(akuInfo.expIso) + ") – odporúčaná výmena!"
+        : "🔋 Výmena AKU plánovaná: " + formatDateSk(akuInfo.expIso) + " (o " + akuInfo.daysLeft + " dní)";
+      html += '<span class="life-pill ' + cls + '">' + txt + '</span>';
+    }
+    if (hddInfo) {
+      var clsH = hddInfo.daysLeft < 0 ? "life-exp" : (hddInfo.daysLeft <= 60 ? "life-warn" : "life-ok");
+      var txtH = hddInfo.daysLeft < 0
+        ? "🚨 HDD PO ŽIVOTNOSTI (" + formatDateSk(hddInfo.expIso) + ") – riziko výpadku záznamu!"
+        : "💾 Výmena HDD plánovaná: " + formatDateSk(hddInfo.expIso) + " (o " + hddInfo.daysLeft + " dní)";
+      html += '<span class="life-pill ' + clsH + '">' + txtH + '</span>';
+    }
+    box.innerHTML = html;
+  }
+
+  // ================= 4. PROTOKOL Z PRAVIDELNEJ KONTROLY & POSUN TERMÍNU =================
+  async function markInspectionCompletedNow() {
+    var systems = getSelectedSystems();
+    var step = (systems.indexOf("EPS") !== -1 || systems.indexOf("HSP") !== -1) ? 3 : 12;
+    var base = new Date(document.getElementById("inspDate").value || new Date());
+    base.setMonth(base.getMonth() + step);
+    var nextIso = base.toISOString().split("T")[0];
+    document.getElementById("nextInspectionDate").value = nextIso;
+    await saveToSupabase();
+  }
+
+  function buildInspectionReportHtml(d) {
+    var szDevices = d.devices.filter(function(x) { return x.inSz; });
+    var devList = szDevices.length ? szDevices : d.devices;
+    var devRows = devList.length
+      ? devList.map(function(item, i) {
+          return '<tr><td>' + (i + 1) + '.</td><td><strong>' + escapeHtml(item.sys) + '</strong></td><td>' + escapeHtml(item.name) + '</td><td>' + escapeHtml(item.sn || '-') + '</td><td style="text-align:center;">' + item.qty + ' ' + escapeHtml(item.unit) + '</td><td>Skontrolované / OK</td></tr>';
+        }).join("")
+      : '<tr><td colspan="6">Zariadenia v rozsahu servisnej zmluvy na objekte.</td></tr>';
+
+    var akuInfo = calcExpiryInfo(d.akuInstallDate, d.akuLifeMonths);
+    var akuExpStr = akuInfo ? formatDateSk(akuInfo.expIso) : "-";
+
+    var checksHtml = "";
+    d.systems.forEach(function(sys) {
+      var cfg = SYSTEM_CHECKLISTS[sys];
+      if (!cfg) return;
+      var doneItems = cfg.items.filter(function(_, idx) { return d.checks[sys + "_" + idx] !== false; });
+      if (doneItems.length) {
+        checksHtml += '<div style="margin-bottom:4px;"><strong>' + escapeHtml(cfg.title) + ':</strong><ul style="margin:2px 0 4px 18px; padding:0; font-size:8.4pt;">' +
+          doneItems.map(function(li) { return '<li>✓ ' + escapeHtml(li) + '</li>'; }).join("") + '</ul></div>';
+      }
+    });
+
+    var reportHtml = '<div class="pdf-doc">' +
+      '<div class="pdf-header">' +
+        '<div><h2>PROTOKOL O ODBORNEJ KONTROLE A SERVISNÝ VÝKAZ</h2>' +
+        '<div style="font-size:9pt; color:#d4af37;">' + escapeHtml(d.inspType) + ' (' + escapeHtml(d.systems.join(" • ")) + ')</div></div>' +
+        '<div class="doc-meta"><strong>Výkaz č.: ' + escapeHtml(d.inspNumber || generateInspNumber()) + '</strong><br/>Dátum kontroly: ' + formatDateSk(d.inspDate) + '<br/>Ďalšia kontrola: <strong>' + formatDateSk(d.nextInspectionDate) + '</strong></div>' +
+      '</div>' +
+
+      buildPartiesHtml(d, "Servisná organizácia", "Prevádzkovateľ / Objekt") +
+
+      '<div class="pdf-section-title">1. Súpis kontrolovaných zariadení a systémov</div>' +
+      '<table class="pdf-table"><thead><tr><th style="width:26px;">#</th><th style="width:52px;">Systém</th><th>Zariadenie / Typ prvku</th><th style="width:92px;">S/N / Zóna</th><th style="width:55px;">Počet</th><th style="width:115px;">Výsledok skúšky</th></tr></thead><tbody>' + devRows + '</tbody></table>' +
+
+      '<div class="pdf-section-title">2. Namerané parametre, diagnostika AKU / HDD a vykonané práce</div>' +
+      '<table class="pdf-table"><tbody>' +
+        '<tr><td style="width:28%;"><strong>Meranie zdrojov a AKU:</strong></td><td>' + escapeHtml(d.inspBatteryMeasured || '-') + '</td><td style="width:24%;"><strong>Plánovaná výmena AKU:</strong></td><td>' + akuExpStr + '</td></tr>' +
+        '<tr><td><strong>Stav záznamu / čistoty / prenosu:</strong></td><td colspan="3">' + escapeHtml(d.inspHddStatus || '-') + '</td></tr>' +
+        '<tr><td><strong>Popis vykonaných prác:</strong></td><td colspan="3">' + escapeHtml(d.inspWorkDone || '-') + '</td></tr>' +
+        '<tr><td><strong>Spotrebovaný materiál / viacpráce:</strong></td><td colspan="3">' + escapeHtml(d.inspExtraMaterial || '-') + '</td></tr>' +
+      '</tbody></table>' +
+
+      '<div class="pdf-section-title">3. Preverené kontrolné body podľa systémov</div>' +
+      '<div class="pdf-box" style="margin-bottom:7px;">' + (checksHtml || 'Všetky predpísané kontrolné úkony boli riadne vykonané.') + '</div>' +
+
+      '<div class="pdf-box" style="border:2px solid #111; background:#f8fafc; margin-bottom:8px;">' +
+        '<strong>CELKOVÝ ZÁVER KONTROLY:</strong> ' + escapeHtml(d.inspResult) + '<br/>' +
+        '<span style="font-size:8.5pt;">Odporúčaný termín nasledujúcej pravidelnej odbornej kontroly: <strong>' + formatDateSk(d.nextInspectionDate) + '</strong></span>' +
+      '</div>' +
+
+      buildSignaturesHtml(d, "Kontrolu vykonal za HelMcore s. r. o.:", "Za Prevádzkovateľa prevzal / potvrdil výkon:") +
+    '</div>';
+
+    if (d.includePhotosPdf && d.photos && d.photos.length) {
+      reportHtml += buildPhotosAttachmentHtml(d, "PRÍLOHA K SERVISNÉMU VÝKAZU Č. " + (d.inspNumber || ""));
+    }
+    return reportHtml;
+  }
+
+  // ================= 5. TLAČ QR SERVISNÝCH ŠTÍTKOV =================
+  function makeQrSvg(text) {
+    if (!window.qrcode) return '<div style="font-size:7pt;border:1px solid #000;padding:4px;">QR offline</div>';
+    try {
+      var qr = window.qrcode(0, "M");
+      qr.addData(text, "Byte");
+      qr.make();
+      return qr.createSvgTag({ cellSize: 3, margin: 1, scalable: true });
+    } catch (e) {
+      return '<div style="font-size:7pt;">QR chyba</div>';
+    }
+  }
+
+  function buildQrLabelsHtml(d) {
+    var akuInfo = calcExpiryInfo(d.akuInstallDate, d.akuLifeMonths);
+    var akuNext = akuInfo ? formatDateSk(akuInfo.expIso) : "-";
+    var qrPayload =
+      "SERVIS: HelMcore s.r.o.\n" +
+      "Tel: " + (d.supPhone || "www.helmcore.sk") + "\n" +
+      "Objekt: " + (d.siteAddress || d.cliName || "-") + "\n" +
+      "Systemy: " + (d.systems || []).join(", ") + "\n" +
+      "Dalsia kontrola: " + formatDateSk(d.nextInspectionDate) + "\n" +
+      "Vymena AKU: " + akuNext + "\n" +
+      "Doklad: " + (d.docNumber || "-");
+
+    var svgCode = makeQrSvg(qrPayload);
+
+    function largeSticker(titleTag) {
+      return '<div class="qr-cut-box"><div class="qr-sticker">' +
+        '<div class="qr-sticker-head"><span>⚡ HELMCORE s. r. o. — ' + titleTag + '</span><span style="font-size:7.5pt;color:#fff;">IČO: 57 475 393</span></div>' +
+        '<div class="qr-sticker-body">' +
+          '<div class="qr-svg-wrap">' + svgCode + '</div>' +
+          '<div style="flex:1;">' +
+            '<div><strong>Objekt:</strong> ' + escapeHtml(d.siteAddress || d.cliName || '........................') + '</div>' +
+            '<div><strong>Systémy:</strong> ' + escapeHtml((d.systems || []).join(" • ")) + '</div>' +
+            '<div><strong>Uvedené / Kontrola:</strong> ' + formatDateSk(d.inspDate || d.handoverDate) + '</div>' +
+            '<div><strong>Najbližšia kontrola:</strong> <strong style="text-decoration:underline;">' + formatDateSk(d.nextInspectionDate) + '</strong></div>' +
+            '<div><strong>Výmena AKU:</strong> ' + akuNext + (d.qrCustomNote ? ' | ' + escapeHtml(d.qrCustomNote) : '') + '</div>' +
+            '<div style="margin-top:3px; padding-top:2px; border-top:1px solid #cbd5e1; font-weight:800; font-size:8.6pt;">📞 SERVIS: ' + escapeHtml(d.supPhone || 'doplniť tel.') + ' | www.helmcore.sk</div>' +
+          '</div>' +
+        '</div>' +
+      '</div></div>';
+    }
+
+    function smallSticker(labelSys) {
+      return '<div class="qr-cut-box"><div class="qr-sticker">' +
+        '<div class="qr-sticker-head" style="font-size:7.8pt; padding:3px 6px;"><span>HELMCORE SERVIS</span><span style="color:#fff;">' + labelSys + '</span></div>' +
+        '<div class="qr-sticker-body" style="padding:4px 6px; gap:6px; font-size:7.2pt;">' +
+          '<div class="qr-svg-sm">' + svgCode + '</div>' +
+          '<div>' +
+            '<div><strong>Kontrola do:</strong><br/>' + formatDateSk(d.nextInspectionDate) + '</div>' +
+            '<div><strong>AKU do:</strong> ' + akuNext + '</div>' +
+            '<div style="font-weight:800; margin-top:2px;">📞 ' + escapeHtml(d.supPhone || 'helmcore.sk') + '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div></div>';
+    }
+
+    return '<div class="pdf-doc">' +
+      '<div style="font-size:9pt; color:#475569; margin-bottom:5mm;">Hárok servisných QR štítkov <strong>HelMcore s. r. o.</strong> (vystrihni po prerušovanej čiare alebo vytlač na samolepiacu A4 fóliu – naskenovanie QR kódu mobilom zobrazí kompletnú vizitku servisu a termíny):</div>' +
+      '<div class="qr-sheet-grid-lg">' +
+        largeSticker("ÚSTREDŇA EPS / HSP") +
+        largeSticker("DÁTOVÝ RACK / ŠKS") +
+        largeSticker("ZABEZPEČOVACÍ SYSTÉM EZS") +
+        largeSticker("KAMEROVÝ SYSTÉM CCTV / VTO") +
+      '</div>' +
+      '<div class="qr-sheet-grid-sm">' +
+        smallSticker("ZÁLOŽNÝ ZDROJ / AKU") +
+        smallSticker("UPS / PoE SWITCH") +
+        smallSticker("NVR / VIDEOVRÁTNIK") +
+      '</div>' +
+    '</div>';
+  }
+
+  // ================= NAPOJENIE NA EXISTUJÚCE FUNKCIE APKY =================
+  var _origCollectAllFormData = window.collectAllFormData;
+  window.collectAllFormData = function() {
+    var d = _origCollectAllFormData();
+    if (document.getElementById("akuInstallDate")) {
+      d.akuInstallDate = document.getElementById("akuInstallDate").value;
+      d.akuLifeMonths = parseInt(document.getElementById("akuLifeMonths").value, 10) || 48;
+      d.hddInstallDate = document.getElementById("hddInstallDate").value;
+      d.hddLifeMonths = parseInt(document.getElementById("hddLifeMonths").value, 10) || 0;
+      d.inspNumber = document.getElementById("inspNumber").value.trim();
+      d.inspDate = document.getElementById("inspDate").value;
+      d.inspType = document.getElementById("inspType").value;
+      d.inspBatteryMeasured = document.getElementById("inspBatteryMeasured").value;
+      d.inspHddStatus = document.getElementById("inspHddStatus").value;
+      d.inspWorkDone = document.getElementById("inspWorkDone").value;
+      d.inspResult = document.getElementById("inspResult").value;
+      d.inspExtraMaterial = document.getElementById("inspExtraMaterial").value;
+      d.qrCustomNote = document.getElementById("qrCustomNote").value;
+      d.includePhotosPdf = document.getElementById("includePhotosChk") ? document.getElementById("includePhotosChk").checked : true;
+      d.photos = window._attachedPhotos || [];
+    }
+    return d;
+  };
+
+  var _origBuildProtocolHtml = window.buildProtocolHtml;
+  window.buildProtocolHtml = function(d) {
+    var html = _origBuildProtocolHtml(d);
+    if (d.includePhotosPdf && d.photos && d.photos.length) {
+      html += buildPhotosAttachmentHtml(d, "PRÍLOHA K ODOVZDÁVACIEMU PROTOKOLU Č. " + (d.docNumber || ""));
+    }
+    return html;
+  };
+
+  var _origPrintMode = window.printMode;
+  window.printMode = function(mode) {
+    if (mode === "inspection") {
+      var data = collectAllFormData();
+      if (data.supPhone) safeStorageSet("helmcore_sup_phone", data.supPhone);
+      document.getElementById("printArea").innerHTML = buildInspectionReportHtml(data);
+      setTimeout(function() { window.print(); }, 180);
+      return;
+    }
+    if (mode === "qrlabel") {
+      var dataQr = collectAllFormData();
+      if (dataQr.supPhone) safeStorageSet("helmcore_sup_phone", dataQr.supPhone);
+      document.getElementById("printArea").innerHTML = buildQrLabelsHtml(dataQr);
+      setTimeout(function() { window.print(); }, 180);
+      return;
+    }
+    _origPrintMode(mode);
+  };
+
+  var _origRestoreRecord = window.restoreRecordFromArchive;
+  window.restoreRecordFromArchive = function(idx, fromSupabase) {
+    _origRestoreRecord(idx, fromSupabase);
+    var rec = fromSupabase ? window._loadedArchive[idx] : null;
+    var p = fromSupabase ? rec.payload : window._loadedLocalArchive[idx];
+    if (!p || !document.getElementById("akuInstallDate")) return;
+
+    document.getElementById("akuInstallDate").value = p.akuInstallDate || p.handoverDate || "";
+    document.getElementById("akuLifeMonths").value = p.akuLifeMonths || 48;
+    document.getElementById("hddInstallDate").value = p.hddInstallDate || p.handoverDate || "";
+    document.getElementById("hddLifeMonths").value = p.hddLifeMonths != null ? p.hddLifeMonths : 48;
+    document.getElementById("inspNumber").value = p.inspNumber || generateInspNumber();
+    document.getElementById("inspDate").value = new Date().toISOString().split("T")[0];
+    if (p.inspType) document.getElementById("inspType").value = p.inspType;
+    if (p.inspBatteryMeasured) document.getElementById("inspBatteryMeasured").value = p.inspBatteryMeasured;
+    if (p.inspHddStatus) document.getElementById("inspHddStatus").value = p.inspHddStatus;
+    if (p.inspWorkDone) document.getElementById("inspWorkDone").value = p.inspWorkDone;
+    if (p.inspResult) document.getElementById("inspResult").value = p.inspResult;
+    if (p.inspExtraMaterial) document.getElementById("inspExtraMaterial").value = p.inspExtraMaterial;
+    document.getElementById("qrCustomNote").value = p.qrCustomNote || "";
+    if (document.getElementById("includePhotosChk")) {
+      document.getElementById("includePhotosChk").checked = p.includePhotosPdf !== false;
+    }
+    window._attachedPhotos = Array.isArray(p.photos) ? p.photos.slice() : [];
+    renderPhotoGallery();
+    updateLifespanBadges();
+  };
+
+  window.openClientForInspection = function(idx, fromSb) {
+    restoreRecordFromArchive(idx, fromSb);
+    document.getElementById("inspNumber").value = generateInspNumber();
+    document.getElementById("inspDate").value = new Date().toISOString().split("T")[0];
+    var btn6 = document.getElementById("tabBtnExtra");
+    if (btn6) switchTab("tabExtra", btn6);
+  };
+
+  window.resetFormNew = function() {
+    if (!confirm("Vytvoriť nový čistý protokol a zmluvu?")) return;
+    currentRecordId = null;
+    document.getElementById("contractStatus").value = "draft";
+    ["cliName","cliIco","cliAddress","siteAddress","cliPerson","cliPhone","protocolCustomNotes","trainedPersons","epsProjectRef","epsBatteryInfo","epsInterlocks","qrCustomNote"].forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) el.value = "";
+    });
+    window._attachedPhotos = [];
+    renderPhotoGallery();
+    clearCanvas("sigClient");
+    initDatesAndNumbers();
+    initV2Defaults();
+    addQuickTemplate();
+    updateLifespanBadges();
+  };
+
+  window.setArchiveFilter = function(flt) {
+    currentArchiveFilter = flt;
+    ["all","active","draft","declined","due","battery"].forEach(function(k) {
+      var b = document.getElementById("flt_" + k);
+      if (b) b.classList.toggle("btn-gold", k === flt);
+    });
+    renderArchiveItems();
+  };
+
+  window.renderArchiveItems = function() {
+    var box = document.getElementById("archiveList");
+    var fromSb = !!window._archiveFromSupabase;
+    var rawList = fromSb ? (window._loadedArchive || []) : (window._loadedLocalArchive || []);
+
+    var filtered = rawList.map(function(item, idx) { return { item: item, idx: idx }; }).filter(function(entry) {
+      var item = entry.item;
+      var p = fromSb ? (item.payload || {}) : item;
+      var st = fromSb ? (item.contract_status || p.contractStatus || "draft") : (item.contractStatus || "draft");
+      var nextDate = fromSb ? item.next_inspection_date : item.nextInspectionDate;
+      var dLeft = daysUntil(nextDate);
+
+      var akuExp = calcExpiryInfo(p.akuInstallDate || p.handoverDate, p.akuLifeMonths || 48);
+      var hasCCTV = (p.systems || []).indexOf("CCTV") !== -1;
+      var hddExp = hasCCTV ? calcExpiryInfo(p.hddInstallDate || p.handoverDate, p.hddLifeMonths != null ? p.hddLifeMonths : 48) : null;
+      var hwDue = (akuExp && akuExp.daysLeft <= 60) || (hddExp && hddExp.daysLeft <= 60);
+
+      if (currentArchiveFilter === "all") return true;
+      if (currentArchiveFilter === "due") return st === "active" && dLeft !== null && dLeft <= 30;
+      if (currentArchiveFilter === "battery") return hwDue;
+      return st === currentArchiveFilter;
+    });
+
+    if (!filtered.length) {
+      box.innerHTML = "<p style='color:var(--muted);'>Zatiaľ sa nenašli žiadne uložené záznamy pre tento filter.</p>";
+      return;
+    }
+
+    box.innerHTML = filtered.map(function(entry) {
+      var item = entry.item;
+      var idx = entry.idx;
+      var p = fromSb ? (item.payload || {}) : item;
+      var st = fromSb ? (item.contract_status || p.contractStatus || "draft") : (item.contractStatus || "draft");
+      var nextDate = fromSb ? item.next_inspection_date : item.nextInspectionDate;
+      var phone = fromSb ? (item.client_phone || p.cliPhone || "") : (p.cliPhone || "");
+      var dLeft = daysUntil(nextDate);
+
+      var dueInfo = "Kontrola: " + formatDateSk(nextDate);
+      if (dLeft !== null && st !== "declined") {
+        if (dLeft < 0) dueInfo = '<strong style="color:#ef4444;">⚠️ Po termíne ' + Math.abs(dLeft) + ' dní (' + formatDateSk(nextDate) + ')</strong>';
+        else if (dLeft <= 21) dueInfo = '<strong style="color:#fbbf24;">🔔 O ' + dLeft + ' dní (' + formatDateSk(nextDate) + ')</strong>';
+      }
+
+      var hwBadges = "";
+      var akuExp = calcExpiryInfo(p.akuInstallDate || p.handoverDate, p.akuLifeMonths || 48);
+      if (akuExp && akuExp.daysLeft <= 60) {
+        hwBadges += ' <span class="status-badge st-declined">🔋 Výmena AKU (' + formatDateSk(akuExp.expIso) + ')</span>';
+      }
+      if ((p.systems || []).indexOf("CCTV") !== -1) {
+        var hddExp = calcExpiryInfo(p.hddInstallDate || p.handoverDate, p.hddLifeMonths != null ? p.hddLifeMonths : 48);
+        if (hddExp && hddExp.daysLeft <= 60) {
+          hwBadges += ' <span class="status-badge st-draft">💾 Výmena HDD (' + formatDateSk(hddExp.expIso) + ')</span>';
+        }
+      }
+
+      return '<div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; padding:10px; border-bottom:1px solid var(--border); gap:10px;">' +
+        '<div style="flex:1; min-width:250px;">' +
+        '<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;"><strong style="color:var(--gold);">' + escapeHtml(p.cliName) + '</strong> ' + statusBadgeHtml(st) + hwBadges + ' <small style="color:var(--muted);">(' + escapeHtml(p.docNumber) + ')</small></div>' +
+        '<div style="font-size:12.5px; margin-top:3px;">📍 ' + escapeHtml(p.siteAddress) + ' | Systémy: <strong>' + (p.systems || []).join(", ") + '</strong> | ' + dueInfo + (phone ? ' | 📞 ' + escapeHtml(phone) : '') + '</div></div>' +
+        '<div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">' +
+        '<select onchange="quickChangeStatus(' + idx + ', this.value, ' + fromSb + ')" style="width:auto; padding:5px 8px; font-size:12px;">' +
+        '<option value="draft" ' + (st === 'draft' ? 'selected' : '') + '>⏳ Návrh</option>' +
+        '<option value="active" ' + (st === 'active' ? 'selected' : '') + '>✅ Potvrdená</option>' +
+        '<option value="declined" ' + (st === 'declined' ? 'selected' : '') + '>❌ Bez zmluvy</option></select>' +
+        '<button type="button" class="btn-sms" style="padding:6px 10px; font-size:12px;" onclick="sendSmsFromArchive(' + idx + ', ' + fromSb + ')">📱 SMS</button>' +
+        '<button type="button" class="btn-gold" style="padding:6px 10px; font-size:12px;" onclick="openClientForInspection(' + idx + ', ' + fromSb + ')" title="Otvoriť klienta rovno na vytlačenie Protokolu z pravidelnej kontroly">🛠️ Kontrola</button>' +
+        '<button type="button" style="padding:6px 10px; font-size:12px;" onclick="restoreRecordFromArchive(' + idx + ', ' + fromSb + ')">✏️ Otvoriť</button>' +
+        '</div></div>';
+    }).join("");
+  };
+</script>
 </body>
 </html>
+
