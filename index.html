@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html lang="sk">
+<html lang="sk" translate="no">
 <head>
   <meta charset="UTF-8" />
+  <meta name="google" content="notranslate" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>HelMcore | Odovzdávacie protokoly, EPS & Servisné zmluvy</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -128,7 +129,6 @@
     .sys-pill input { accent-color: var(--gold); width: 16px; height: 16px; }
     .sys-pill.active { border-color: var(--gold); background: rgba(212, 175, 55, 0.12); color: var(--gold); }
 
-    /* STAV ZMLUVY BADGES */
     .status-badge {
       display: inline-block;
       padding: 3px 8px;
@@ -212,7 +212,6 @@
     .check-item { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 6px; font-size: 12.5px; color: var(--text); }
     .check-item input { margin-top: 2px; accent-color: var(--gold); }
 
-    /* ================= TLAČOVÝ VÝSTUP (PDF) ================= */
     #printArea { display: none; }
 
     @media print {
@@ -304,7 +303,6 @@
       .pdf-sig-images img.stamp-img { max-height: 75px; max-width: 150px; object-fit: contain; }
     }
 
-    /* MODAL PRE ARCHÍV, ZMLUVY A SMS */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -331,7 +329,6 @@
 </head>
 <body>
 
-  <!-- HORNÁ LIŠTA -->
   <header class="topbar">
     <div class="brand">
       <div class="brand-badge">HelMcore</div>
@@ -341,21 +338,20 @@
       </div>
     </div>
     <div class="actions">
-      <button class="btn-sms" onclick="openArchiveModal()">📂 Prehľad zmlúv & SMS kontroly</button>
-      <button class="btn-ok" onclick="saveToSupabase()">💾 Uložiť doklad</button>
-      <button onclick="printMode('protocol')">🖨️ PDF Protokol</button>
-      <button onclick="printMode('contract')">🖨️ PDF Servisná zmluva</button>
-      <button class="btn-gold" onclick="printMode('both')">🖨️ Tlačiť KOMPLET</button>
+      <button type="button" class="btn-sms" onclick="openArchiveModal()">📂 Prehľad zmlúv & SMS kontroly</button>
+      <button type="button" class="btn-ok" onclick="saveToSupabase()">💾 Uložiť doklad</button>
+      <button type="button" onclick="printMode('protocol')">🖨️ PDF Protokol</button>
+      <button type="button" onclick="printMode('contract')">🖨️ PDF Servisná zmluva</button>
+      <button type="button" class="btn-gold" onclick="printMode('both')">🖨️ Tlačiť KOMPLET</button>
     </div>
   </header>
 
   <main class="container">
 
-    <!-- 1. HLAVIČKA ZÁKAZKY A STAV SERVISNEJ ZMLUVY -->
     <section class="card">
       <div class="card-title">
         <span>1. Údaje o zákazke, klientovi a stav Servisnej zmluvy</span>
-        <button onclick="resetFormNew()" class="btn-danger" style="padding:4px 10px;font-size:12px;">+ Nový čistý formulár</button>
+        <button type="button" onclick="resetFormNew()" class="btn-danger" style="padding:4px 10px;font-size:12px;">+ Nový čistý formulár</button>
       </div>
 
       <div class="grid g-4" style="margin-bottom: 12px;">
@@ -385,7 +381,6 @@
       </div>
 
       <div class="grid g-2" style="margin-bottom: 12px;">
-        <!-- ZHOTOVITEĽ -->
         <div style="background: var(--card-2); padding: 12px; border-radius: 8px; border: 1px solid var(--border);">
           <strong style="color:var(--gold); display:block; margin-bottom:8px;">Zhotoviteľ / Poskytovateľ servisu</strong>
           <div class="grid g-2">
@@ -416,7 +411,6 @@
           </div>
         </div>
 
-        <!-- OBJEDNÁVATEĽ -->
         <div style="background: var(--card-2); padding: 12px; border-radius: 8px; border: 1px solid var(--border);">
           <strong style="color:var(--gold); display:block; margin-bottom:8px;">Objednávateľ / Prevádzkovateľ objektu</strong>
           <div class="grid g-2">
@@ -455,25 +449,23 @@
         <label class="sys-pill active"><input type="checkbox" value="EZS" checked onchange="onSystemsChange()"> 🛡️ EZS / PSN (Zabezpečovací systém)</label>
         <label class="sys-pill active"><input type="checkbox" value="CCTV" checked onchange="onSystemsChange()"> 📹 CCTV (Kamerový systém)</label>
         <label class="sys-pill"><input type="checkbox" value="VTO" onchange="onSystemsChange()"> 🔔 VTO (Videovrátnik)</label>
-        <label class="sys-pill active"><input type="checkbox" value="RACK" checked onchange="onSystemsChange()"> 🗄️ RACK / ŠKS (Dátový rozvádzač)</label>
+        <label class="sys-pill active"><input type="checkbox" value="RACK" onchange="onSystemsChange()"> 🗄️ RACK / ŠKS (Dátový rozvádzač)</label>
       </div>
     </section>
 
-    <!-- ZÁLOŽKY -->
     <div class="tabs">
-      <button class="tab-btn active" onclick="switchTab('tabItems', this)">2. Súpis prvkov a typov</button>
-      <button class="tab-btn" onclick="switchTab('tabProtocol', this)">3. Protokol + Zákonné parametre EPS</button>
-      <button class="tab-btn" onclick="switchTab('tabContract', this)">4. Servisná zmluva, Cenník & SMS</button>
-      <button class="tab-btn" onclick="switchTab('tabSign', this)">5. Pečiatka HelMcore & Podpisy</button>
+      <button type="button" class="tab-btn active" onclick="switchTab('tabItems', this)">2. Súpis prvkov a typov</button>
+      <button type="button" class="tab-btn" onclick="switchTab('tabProtocol', this)">3. Protokol + Zákonné parametre EPS</button>
+      <button type="button" class="tab-btn" onclick="switchTab('tabContract', this)">4. Servisná zmluva, Cenník & SMS</button>
+      <button type="button" class="tab-btn" onclick="switchTab('tabSign', this)">5. Pečiatka HelMcore & Podpisy</button>
     </div>
 
-    <!-- TAB 2: SÚPIS PRVKOV -->
     <section id="tabItems" class="tab-panel active card">
       <div class="card-title">
         <span>Súpis nainštalovaných a servisovaných prvkov (pre Protokol aj Servisnú zmluvu)</span>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button onclick="addQuickTemplate()">⚡ Predvyplniť vzorové prvky podľa systémov</button>
-          <button class="btn-gold" onclick="addDeviceRow()">+ Pridať riadok prvku</button>
+          <button type="button" onclick="addQuickTemplate()">⚡ Predvyplniť vzorové prvky podľa systémov</button>
+          <button type="button" class="btn-gold" onclick="addDeviceRow()">+ Pridať riadok prvku</button>
         </div>
       </div>
 
@@ -497,13 +489,11 @@
       </div>
     </section>
 
-    <!-- TAB 3: DETAILY ODOVZDÁVACIEHO PROTOKOLU + EPS ŠPECIFIKÁCIA -->
     <section id="tabProtocol" class="tab-panel card">
       <div class="card-title">
         <span>Funkčné skúšky, zákonné náležitosti EPS (vyhl. č. 726/2002 Z. z.) a dokumentácia</span>
       </div>
 
-      <!-- ROZŠÍRENÝ BLOK ŠPECIÁLNE PRE EPS (zobrazí sa len ak je zaškrtnuté EPS alebo HSP) -->
       <div id="epsSpecialSection" class="eps-special-box">
         <h4>🔥 Povinné technické a zákonné údaje pre EPS / HSP (pre kontrolu HaZZ a revíziu)</h4>
         <div class="grid g-3">
@@ -556,13 +546,12 @@
       </div>
     </section>
 
-    <!-- TAB 4: SERVISNÁ ZMLUVA, CENNÍK & SMS PRIPOMIENKA -->
     <section id="tabContract" class="tab-panel card">
       <div class="card-title">
         <span>Servisná zmluva – Cenník kontrol, potvrdenie zmluvy a SMS šablóna</span>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn-sms" onclick="sendSmsForCurrentClient()">📱 Odoslať SMS o kontrole tomuto klientovi</button>
-          <button class="btn-gold" onclick="autoCalculatePrices()">🧮 Prepočítať ceny podľa súpisu prvkov</button>
+          <button type="button" class="btn-sms" onclick="sendSmsForCurrentClient()">📱 Odoslať SMS o kontrole tomuto klientovi</button>
+          <button type="button" class="btn-gold" onclick="autoCalculatePrices()">🧮 Prepočítať ceny podľa súpisu prvkov</button>
         </div>
       </div>
 
@@ -639,9 +628,8 @@
         </div>
       </div>
 
-      <!-- UPRAVITEĽNÁ ŠABLÓNA PRE SMS -->
       <div style="background:var(--card-2); padding:12px; border-radius:8px; border:1px solid var(--border); margin-bottom:14px;">
-        <label style="color:#60a5fa;">📱 Šablóna SMS správy na pripomenutie kontroly (automaticky doplní meno objektu, systémy a dátum):</label>
+        <label style="color:#60a5fa;">📱 Šablóna SMS správy na pripomenutie kontroly:</label>
         <textarea id="smsTemplateText" style="min-height:52px;">Dobrý deň, spoločnosť HelMcore s.r.o. Vám pripomína termín pravidelnej odbornej kontroly zariadení ({SYSTEMY}) na objekte {OBJEKT}, plánovaný ku dňu {DATUM}. Prosíme o spätné potvrdenie vyhovujúceho termínu sprístupnenia objektu. S pozdravom HelMcore.</textarea>
       </div>
 
@@ -654,7 +642,6 @@
       </div>
     </section>
 
-    <!-- TAB 5: PEČIATKA A PODPISY -->
     <section id="tabSign" class="tab-panel card">
       <div class="card-title">
         <span>Digitálna pečiatka HelMcore (uloží sa natrvalo) & Podpisy na displeji</span>
@@ -667,7 +654,7 @@
           <input type="file" id="stampInput" accept="image/*" onchange="handleStampUpload(event)" style="margin-bottom:8px;" />
           <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
             <img id="stampPreview" class="stamp-preview" alt="Náhľad pečiatky" style="display:none;" />
-            <button id="clearStampBtn" class="btn-danger" style="display:none; padding:5px 10px; font-size:12px;" onclick="removeStamp()">Odstrániť pečiatku</button>
+            <button type="button" id="clearStampBtn" class="btn-danger" style="display:none; padding:5px 10px; font-size:12px;" onclick="removeStamp()">Odstrániť pečiatku</button>
           </div>
           <label style="margin-top:10px; display:flex; align-items:center; gap:6px; color:var(--text);">
             <input type="checkbox" id="includeStampChk" checked style="accent-color:var(--gold);" />
@@ -678,18 +665,18 @@
         <div>
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
             <label style="margin:0;">2. Podpis za Zhotoviteľa (HelMcore)</label>
-            <button onclick="clearCanvas('sigTech')" style="padding:3px 8px; font-size:11px;">Vymazať</button>
+            <button type="button" onclick="clearCanvas('sigTech')" style="padding:3px 8px; font-size:11px;">Vymazať</button>
           </div>
           <div class="sig-box"><canvas id="sigTech"></canvas></div>
           <div style="margin-top:6px;">
-            <button onclick="saveTechSignatureDefault()" style="padding:4px 10px; font-size:11.5px;">📌 Zapamätať môj podpis predvolene</button>
+            <button type="button" onclick="saveTechSignatureDefault()" style="padding:4px 10px; font-size:11.5px;">📌 Zapamätať môj podpis predvolene</button>
           </div>
         </div>
 
         <div>
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
             <label style="margin:0;">3. Podpis za Objednávateľa (Klient)</label>
-            <button onclick="clearCanvas('sigClient')" style="padding:3px 8px; font-size:11px;">Vymazať</button>
+            <button type="button" onclick="clearCanvas('sigClient')" style="padding:3px 8px; font-size:11px;">Vymazať</button>
           </div>
           <div class="sig-box"><canvas id="sigClient"></canvas></div>
           <small style="color:var(--muted);">Podpis klienta na displeji mobilu/tabletu.</small>
@@ -701,39 +688,37 @@
 
   <div id="printArea"></div>
 
-  <!-- MODAL: SPRÁVA SERVISNÝCH ZMLÚV, POTVRDZOVANIE & ODOSIELANIE SMS -->
   <div class="modal-backdrop" id="dbModal">
     <div class="modal-content">
       <div class="card-title">
         <span>📂 Správa klientov, potvrdzovanie Servisných zmlúv & SMS pripomienky kontrol</span>
-        <button onclick="closeArchiveModal()">✕ Zavrieť</button>
+        <button type="button" onclick="closeArchiveModal()">✕ Zavrieť</button>
       </div>
 
-      <details style="margin-bottom:12px; background:var(--card-2); padding:10px; border-radius:8px; border:1px solid var(--border);">
-        <summary style="cursor:pointer; font-weight:700; color:var(--gold);">⚙️ Nastavenie pripojenia na Supabase (klikni pre zobrazenie)</summary>
+      <details open style="margin-bottom:12px; background:var(--card-2); padding:10px; border-radius:8px; border:1px solid var(--border);">
+        <summary style="cursor:pointer; font-weight:700; color:var(--gold);">⚙️ Nastavenie pripojenia na Supabase (sem vlož URL alebo ID projektu a Anon Key)</summary>
         <div class="grid g-2" style="margin-top:10px;">
           <div>
-            <label>Supabase Project URL</label>
-            <input type="text" id="sbUrl" placeholder="https://xyzcompany.supabase.co" />
+            <label>Supabase Project URL (alebo len ID projektu)</label>
+            <input type="text" id="sbUrl" placeholder="https://jjelniisgvhvrpmjwrkvg.supabase.co" />
           </div>
           <div>
-            <label>Supabase Anon Key</label>
+            <label>Supabase Anon / Publishable Key</label>
             <input type="text" id="sbKey" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI..." />
           </div>
         </div>
         <div style="display:flex; gap:8px; margin-top:10px;">
-          <button class="btn-gold" onclick="saveSupabaseConfig()">Uložiť pripojenie</button>
-          <span id="sbStatus" style="font-size:12px; color:var(--muted); align-self:center;"></span>
+          <button type="button" class="btn-gold" onclick="saveSupabaseConfig()">Uložiť pripojenie</button>
+          <span id="sbStatus" style="font-size:12px; color:var(--ok); align-self:center;"></span>
         </div>
       </details>
 
-      <!-- FILTRE PODĽA STAVU ZMLUVY -->
       <div class="filter-bar">
-        <button class="btn-gold" id="flt_all" onclick="setArchiveFilter('all')">Všetci klienti</button>
-        <button id="flt_active" onclick="setArchiveFilter('active')">✅ Potvrdené zmluvy</button>
-        <button id="flt_draft" onclick="setArchiveFilter('draft')">⏳ Čakajú na potvrdenie</button>
-        <button id="flt_declined" onclick="setArchiveFilter('declined')">❌ Bez servisnej zmluvy</button>
-        <button id="flt_due" onclick="setArchiveFilter('due')">🔔 Blíži sa kontrola (do 30 dní)</button>
+        <button type="button" class="btn-gold" id="flt_all" onclick="setArchiveFilter('all')">Všetci klienti</button>
+        <button type="button" id="flt_active" onclick="setArchiveFilter('active')">✅ Potvrdené zmluvy</button>
+        <button type="button" id="flt_draft" onclick="setArchiveFilter('draft')">⏳ Čakajú na potvrdenie</button>
+        <button type="button" id="flt_declined" onclick="setArchiveFilter('declined')">❌ Bez servisnej zmluvy</button>
+        <button type="button" id="flt_due" onclick="setArchiveFilter('due')">🔔 Blíži sa kontrola (do 30 dní)</button>
       </div>
 
       <div id="archiveList" style="border-top:1px solid var(--border); padding-top:12px;">
@@ -743,14 +728,14 @@
   </div>
 
 <script>
-  const https://jjelnisgvhvrpmjwrkvg.supabase.co/rest/v1/ = "";
-  const sb_publishable_0icBVPmygHxCt7MZLvZMWQ_vxXLVtxT = "";
+  var DEFAULT_SUPABASE_URL = "";
+  var DEFAULT_SUPABASE_ANON_KEY = "";
 
-  let supabaseClient = null;
-  let currentRecordId = null;
-  let currentArchiveFilter = "all";
+  var supabaseClient = null;
+  var currentRecordId = null;
+  var currentArchiveFilter = "all";
 
-  const SYSTEM_CHECKLISTS = {
+  var SYSTEM_CHECKLISTS = {
     EPS: {
       title: "🔥 EPS – Funkčná skúška (vyhl. MV SR č. 726/2002 Z. z.)",
       items: [
@@ -811,7 +796,7 @@
     }
   };
 
-  const SAMPLE_DEVICES = {
+  var SAMPLE_DEVICES = {
     EPS: [
       { sys: "EPS", name: "Ústredňa EPS Aritech + záložné AKU 2x 12V/18Ah", sn: "Ústredňa 1", qty: 1, unit: "kpl", note: "Vrátnica / Technická miestnosť", inOp: true, inSz: true },
       { sys: "EPS", name: "Opticko-dymový hlásič + tlačidlový hlásič požiaru", sn: "Slučka 1", qty: 24, unit: "ks", note: "Chodby a prevádzkové priestory", inOp: true, inSz: true }
@@ -837,7 +822,7 @@
     ]
   };
 
-  const SERVICE_DEFAULTS = {
+  var SERVICE_DEFAULTS = {
     EPS_Q: { sys: "EPS", interval: "Štvrťročná kontrola (§ 15 vyhl. 726/2002 Z. z.)", desc: "Kontrola ústredne EPS, stavu slučiek, AKU, prenosu signálu a zápis do prevádzkovej knihy.", timesPerYear: 3, unitPrice: 85 },
     EPS_Y: { sys: "EPS", interval: "Ročná odborná kontrola (§ 15 vyhl. 726/2002 Z. z.)", desc: "Komplexná funkčná skúška všetkých hlásičov zadymením, požiarnych náväzností a záložných zdrojov.", timesPerYear: 1, unitPrice: 160 },
     HSP_Q: { sys: "HSP", interval: "Štvrťročná kontrola HSP", desc: "Kontrola ústredne, zosilňovačov, dohľadu liniek a núdzového mikrofónu.", timesPerYear: 3, unitPrice: 70 },
@@ -848,36 +833,58 @@
     RACK:  { sys: "RACK", interval: "Profylaktika RACK / ŠKS a UPS (1x ročne)", desc: "Odsatie prachu z aktívnych prvkov a chladenia, kontrola PoE portov, patch prepojov a záťažový test batérie UPS.", timesPerYear: 1, unitPrice: 45 }
   };
 
-  window.addEventListener("DOMContentLoaded", () => {
-    initDatesAndNumbers();
-    initSignatureCanvas("sigTech");
-    initSignatureCanvas("sigClient");
-    loadSavedStampAndSignature();
-    initSupabaseFromStorage();
-    addQuickTemplate();
-    onSystemsChange();
+  function safeStorageGet(k) {
+    try { return localStorage.getItem(k); } catch (e) { return null; }
+  }
+  function safeStorageSet(k, v) {
+    try { localStorage.setItem(k, v); } catch (e) {}
+  }
+  function safeStorageRemove(k) {
+    try { localStorage.removeItem(k); } catch (e) {}
+  }
+
+  function normalizeSupabaseUrl(raw) {
+    var u = String(raw || "").trim();
+    if (!u) return "";
+    if (!/^https?:\/\//i.test(u)) {
+      if (u.indexOf(".supabase.co") === -1) u = "https://" + u + ".supabase.co";
+      else u = "https://" + u;
+    }
+    return u.replace(/\/+$/, "");
+  }
+
+  window.addEventListener("DOMContentLoaded", function() {
+    try { initDatesAndNumbers(); } catch (e) { console.error(e); }
+    try { initSignatureCanvas("sigTech"); } catch (e) { console.error(e); }
+    try { initSignatureCanvas("sigClient"); } catch (e) { console.error(e); }
+    try { loadSavedStampAndSignature(); } catch (e) { console.error(e); }
+    try { initSupabaseFromStorage(); } catch (e) { console.error(e); }
+    try { addQuickTemplate(); } catch (e) { console.error(e); }
+    try { onSystemsChange(); } catch (e) { console.error(e); }
   });
 
   function initDatesAndNumbers() {
-    const today = new Date();
-    const yyyy = today.getFullYear();
-    const mm = String(today.getMonth() + 1).padStart(2, '0');
-    const dd = String(today.getDate()).padStart(2, '0');
-    const todayStr = `${yyyy}-${mm}-${dd}`;
-    const rand = String(Math.floor(100 + Math.random() * 900));
+    var today = new Date();
+    var yyyy = today.getFullYear();
+    var mm = String(today.getMonth() + 1).padStart(2, '0');
+    var dd = String(today.getDate()).padStart(2, '0');
+    var todayStr = yyyy + "-" + mm + "-" + dd;
+    var rand = String(Math.floor(100 + Math.random() * 900));
 
     document.getElementById("handoverDate").value = todayStr;
     document.getElementById("contractStartDate").value = todayStr;
-    document.getElementById("docNumber").value = `OP-${yyyy}-${mm}${rand}`;
-    document.getElementById("contractNumber").value = `SZ-${yyyy}-${mm}${rand}`;
+    document.getElementById("docNumber").value = "OP-" + yyyy + "-" + mm + rand;
+    document.getElementById("contractNumber").value = "SZ-" + yyyy + "-" + mm + rand;
 
     updateNextInspectionDefault();
   }
 
   function updateNextInspectionDefault() {
-    const systems = getSelectedSystems();
-    const base = new Date(document.getElementById("contractStartDate").value || new Date());
-    if (systems.includes("EPS") || systems.includes("HSP")) {
+    var systems = getSelectedSystems();
+    var baseVal = document.getElementById("contractStartDate").value;
+    var base = baseVal ? new Date(baseVal) : new Date();
+    if (isNaN(base.getTime())) base = new Date();
+    if (systems.indexOf("EPS") !== -1 || systems.indexOf("HSP") !== -1) {
       base.setMonth(base.getMonth() + 3);
     } else {
       base.setFullYear(base.getFullYear() + 1);
@@ -886,112 +893,112 @@
   }
 
   function switchTab(tabId, btn) {
-    document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
-    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-    document.getElementById(tabId).classList.add("active");
-    btn.classList.add("active");
+    document.querySelectorAll(".tab-panel").forEach(function(p) { p.classList.remove("active"); });
+    document.querySelectorAll(".tab-btn").forEach(function(b) { b.classList.remove("active"); });
+    var target = document.getElementById(tabId);
+    if (target) target.classList.add("active");
+    if (btn) btn.classList.add("active");
+    if (tabId === "tabSign") {
+      setTimeout(function() {
+        resizeCanvasKeepContent("sigTech");
+        resizeCanvasKeepContent("sigClient");
+      }, 40);
+    }
   }
 
   function getSelectedSystems() {
-    return Array.from(document.querySelectorAll("#sysPills input[type='checkbox']:checked")).map(cb => cb.value);
+    return Array.from(document.querySelectorAll("#sysPills input[type='checkbox']:checked")).map(function(cb) { return cb.value; });
   }
 
   function onSystemsChange() {
-    const systems = getSelectedSystems();
-    document.querySelectorAll("#sysPills .sys-pill").forEach(lbl => {
-      const cb = lbl.querySelector("input");
+    var systems = getSelectedSystems();
+    document.querySelectorAll("#sysPills .sys-pill").forEach(function(lbl) {
+      var cb = lbl.querySelector("input");
       lbl.classList.toggle("active", cb.checked);
     });
-    // Zobraz/skry špeciálny EPS box
     document.getElementById("epsSpecialSection").style.display =
-      (systems.includes("EPS") || systems.includes("HSP")) ? "block" : "none";
+      (systems.indexOf("EPS") !== -1 || systems.indexOf("HSP") !== -1) ? "block" : "none";
 
     renderChecklists();
     syncServicePriceTable();
     updateNextInspectionDefault();
   }
 
-  // ================= SÚPIS PRVKOV =================
-  function addDeviceRow(item = null) {
-    const systems = getSelectedSystems();
-    const defaultSys = item ? item.sys : (systems[0] || "EZS");
-    const tr = document.createElement("tr");
-    tr.innerHTML = `
-      <td>
-        <select class="dev-sys">
-          ${["EPS","HSP","EZS","CCTV","VTO","RACK","INÉ"].map(s => `<option value="${s}" ${defaultSys===s?'selected':''}>${s}</option>`).join("")}
-        </select>
-      </td>
-      <td><input type="text" class="dev-name" placeholder="Presný typ / model prvku..." value="${escapeAttr(item?.name || '')}" /></td>
-      <td><input type="text" class="dev-sn" placeholder="S/N, Zóna, IP..." value="${escapeAttr(item?.sn || '')}" /></td>
-      <td><input type="number" class="dev-qty" min="1" value="${item?.qty ?? 1}" /></td>
-      <td>
-        <select class="dev-unit">
-          ${["ks","kpl","m","zóna"].map(u => `<option value="${u}" ${(item?.unit||'ks')===u?'selected':''}>${u}</option>`).join("")}
-        </select>
-      </td>
-      <td><input type="text" class="dev-note" placeholder="Umiestnenie / poznámka..." value="${escapeAttr(item?.note || '')}" /></td>
-      <td class="chk-center"><input type="checkbox" class="dev-op" ${item?.inOp !== false ? 'checked' : ''} style="accent-color:var(--gold);width:16px;height:16px;" /></td>
-      <td class="chk-center"><input type="checkbox" class="dev-sz" ${item?.inSz !== false ? 'checked' : ''} style="accent-color:var(--gold);width:16px;height:16px;" /></td>
-      <td class="chk-center"><button class="btn-danger" style="padding:4px 8px;" onclick="this.closest('tr').remove()">✕</button></td>
-    `;
+  function addDeviceRow(item) {
+    var systems = getSelectedSystems();
+    var defaultSys = (item && item.sys) ? item.sys : (systems[0] || "EZS");
+    var tr = document.createElement("tr");
+    var sysOpts = ["EPS","HSP","EZS","CCTV","VTO","RACK","INÉ"].map(function(s) {
+      return '<option value="' + s + '" ' + (defaultSys === s ? 'selected' : '') + '>' + s + '</option>';
+    }).join("");
+    var unitVal = (item && item.unit) ? item.unit : "ks";
+    var unitOpts = ["ks","kpl","m","zóna"].map(function(u) {
+      return '<option value="' + u + '" ' + (unitVal === u ? 'selected' : '') + '>' + u + '</option>';
+    }).join("");
+
+    tr.innerHTML =
+      '<td><select class="dev-sys">' + sysOpts + '</select></td>' +
+      '<td><input type="text" class="dev-name" placeholder="Presný typ / model prvku..." value="' + escapeAttr((item && item.name) || '') + '" /></td>' +
+      '<td><input type="text" class="dev-sn" placeholder="S/N, Zóna, IP..." value="' + escapeAttr((item && item.sn) || '') + '" /></td>' +
+      '<td><input type="number" class="dev-qty" min="1" value="' + ((item && item.qty != null) ? item.qty : 1) + '" /></td>' +
+      '<td><select class="dev-unit">' + unitOpts + '</select></td>' +
+      '<td><input type="text" class="dev-note" placeholder="Umiestnenie / poznámka..." value="' + escapeAttr((item && item.note) || '') + '" /></td>' +
+      '<td class="chk-center"><input type="checkbox" class="dev-op" ' + ((!item || item.inOp !== false) ? 'checked' : '') + ' style="accent-color:var(--gold);width:16px;height:16px;" /></td>' +
+      '<td class="chk-center"><input type="checkbox" class="dev-sz" ' + ((!item || item.inSz !== false) ? 'checked' : '') + ' style="accent-color:var(--gold);width:16px;height:16px;" /></td>' +
+      '<td class="chk-center"><button type="button" class="btn-danger" style="padding:4px 8px;" onclick="this.closest(\'tr\').remove()">✕</button></td>';
     document.getElementById("deviceTableBody").appendChild(tr);
   }
 
   function addQuickTemplate() {
-    const tbody = document.getElementById("deviceTableBody");
+    var tbody = document.getElementById("deviceTableBody");
     tbody.innerHTML = "";
-    getSelectedSystems().forEach(sys => {
-      (SAMPLE_DEVICES[sys] || []).forEach(item => addDeviceRow(item));
+    getSelectedSystems().forEach(function(sys) {
+      (SAMPLE_DEVICES[sys] || []).forEach(function(item) { addDeviceRow(item); });
     });
     autoCalculatePrices();
   }
 
   function getDevicesFromUI() {
-    return Array.from(document.querySelectorAll("#deviceTableBody tr")).map(tr => ({
-      sys: tr.querySelector(".dev-sys").value,
-      name: tr.querySelector(".dev-name").value.trim(),
-      sn: tr.querySelector(".dev-sn").value.trim(),
-      qty: parseFloat(tr.querySelector(".dev-qty").value) || 1,
-      unit: tr.querySelector(".dev-unit").value,
-      note: tr.querySelector(".dev-note").value.trim(),
-      inOp: tr.querySelector(".dev-op").checked,
-      inSz: tr.querySelector(".dev-sz").checked
-    })).filter(d => d.name !== "");
+    return Array.from(document.querySelectorAll("#deviceTableBody tr")).map(function(tr) {
+      return {
+        sys: tr.querySelector(".dev-sys").value,
+        name: tr.querySelector(".dev-name").value.trim(),
+        sn: tr.querySelector(".dev-sn").value.trim(),
+        qty: parseFloat(tr.querySelector(".dev-qty").value) || 1,
+        unit: tr.querySelector(".dev-unit").value,
+        note: tr.querySelector(".dev-note").value.trim(),
+        inOp: tr.querySelector(".dev-op").checked,
+        inSz: tr.querySelector(".dev-sz").checked
+      };
+    }).filter(function(d) { return d.name !== ""; });
   }
 
-  function renderChecklists(savedState = null) {
-    const container = document.getElementById("dynamicChecklists");
-    const currentChecks = {};
-    container.querySelectorAll("input[type='checkbox']").forEach(cb => {
+  function renderChecklists(savedState) {
+    var container = document.getElementById("dynamicChecklists");
+    var currentChecks = {};
+    container.querySelectorAll("input[type='checkbox']").forEach(function(cb) {
       currentChecks[cb.dataset.key] = cb.checked;
     });
 
     container.innerHTML = "";
-    getSelectedSystems().forEach(sys => {
-      const cfg = SYSTEM_CHECKLISTS[sys];
+    getSelectedSystems().forEach(function(sys) {
+      var cfg = SYSTEM_CHECKLISTS[sys];
       if (!cfg) return;
-      const div = document.createElement("div");
+      var div = document.createElement("div");
       div.className = "check-card";
-      div.innerHTML = `<h4>${cfg.title}</h4>` + cfg.items.map((txt, idx) => {
-        const key = `${sys}_${idx}`;
-        const isChecked = savedState ? (savedState[key] !== false) : (currentChecks[key] !== false);
-        return `
-          <label class="check-item">
-            <input type="checkbox" data-key="${key}" ${isChecked ? 'checked' : ''} />
-            <span>${txt}</span>
-          </label>
-        `;
+      div.innerHTML = '<h4>' + cfg.title + '</h4>' + cfg.items.map(function(txt, idx) {
+        var key = sys + "_" + idx;
+        var isChecked = savedState ? (savedState[key] !== false) : (currentChecks[key] !== false);
+        return '<label class="check-item"><input type="checkbox" data-key="' + key + '" ' + (isChecked ? 'checked' : '') + ' /><span>' + txt + '</span></label>';
       }).join("");
       container.appendChild(div);
     });
   }
 
-  // ================= CENNÍK SERVISNEJ ZMLUVY =================
-  function syncServicePriceTable(savedRows = null) {
-    const tbody = document.getElementById("servicePriceBody");
-    const existing = {};
-    tbody.querySelectorAll("tr").forEach(tr => {
+  function syncServicePriceTable(savedRows) {
+    var tbody = document.getElementById("servicePriceBody");
+    var existing = {};
+    tbody.querySelectorAll("tr").forEach(function(tr) {
       existing[tr.dataset.rowkey] = {
         interval: tr.querySelector(".sp-interval").value,
         desc: tr.querySelector(".sp-desc").value,
@@ -1001,29 +1008,28 @@
     });
 
     tbody.innerHTML = "";
-    const selected = getSelectedSystems();
-    const keysToBuild = [];
-    if (selected.includes("EPS")) keysToBuild.push("EPS_Q", "EPS_Y");
-    if (selected.includes("HSP")) keysToBuild.push("HSP_Q", "HSP_Y");
-    if (selected.includes("EZS")) keysToBuild.push("EZS");
-    if (selected.includes("CCTV")) keysToBuild.push("CCTV");
-    if (selected.includes("VTO")) keysToBuild.push("VTO");
-    if (selected.includes("RACK")) keysToBuild.push("RACK");
+    var selected = getSelectedSystems();
+    var keysToBuild = [];
+    if (selected.indexOf("EPS") !== -1) keysToBuild.push("EPS_Q", "EPS_Y");
+    if (selected.indexOf("HSP") !== -1) keysToBuild.push("HSP_Q", "HSP_Y");
+    if (selected.indexOf("EZS") !== -1) keysToBuild.push("EZS");
+    if (selected.indexOf("CCTV") !== -1) keysToBuild.push("CCTV");
+    if (selected.indexOf("VTO") !== -1) keysToBuild.push("VTO");
+    if (selected.indexOf("RACK") !== -1) keysToBuild.push("RACK");
 
-    keysToBuild.forEach(k => {
-      const def = SERVICE_DEFAULTS[k];
-      const saved = savedRows ? savedRows.find(r => r.rowKey === k) : existing[k];
-      const tr = document.createElement("tr");
+    keysToBuild.forEach(function(k) {
+      var def = SERVICE_DEFAULTS[k];
+      var saved = savedRows ? savedRows.find(function(r) { return r.rowKey === k; }) : existing[k];
+      var tr = document.createElement("tr");
       tr.dataset.rowkey = k;
       tr.dataset.sys = def.sys;
-      tr.innerHTML = `
-        <td><strong style="color:var(--gold);">${def.sys}</strong></td>
-        <td><input type="text" class="sp-interval" value="${escapeAttr(saved ? saved.interval : def.interval)}" /></td>
-        <td><input type="text" class="sp-desc" value="${escapeAttr(saved ? saved.desc : def.desc)}" /></td>
-        <td><input type="number" class="sp-times" min="1" max="12" value="${saved ? saved.times : def.timesPerYear}" onchange="recalcContractTotals()" /></td>
-        <td><input type="number" class="sp-price" step="0.5" value="${saved ? saved.price : def.unitPrice}" onchange="recalcContractTotals()" /></td>
-        <td class="sp-row-total" style="font-weight:700; vertical-align:middle;">0,00 €</td>
-      `;
+      tr.innerHTML =
+        '<td><strong style="color:var(--gold);">' + def.sys + '</strong></td>' +
+        '<td><input type="text" class="sp-interval" value="' + escapeAttr(saved ? saved.interval : def.interval) + '" /></td>' +
+        '<td><input type="text" class="sp-desc" value="' + escapeAttr(saved ? saved.desc : def.desc) + '" /></td>' +
+        '<td><input type="number" class="sp-times" min="1" max="12" value="' + (saved ? saved.times : def.timesPerYear) + '" onchange="recalcContractTotals()" /></td>' +
+        '<td><input type="number" class="sp-price" step="0.5" value="' + (saved ? saved.price : def.unitPrice) + '" onchange="recalcContractTotals()" /></td>' +
+        '<td class="sp-row-total" style="font-weight:700; vertical-align:middle;">0,00 €</td>';
       tbody.appendChild(tr);
     });
 
@@ -1031,18 +1037,19 @@
   }
 
   function autoCalculatePrices() {
-    const devices = getDevicesFromUI().filter(d => d.inSz);
-    const countBySys = (sys, excludeCentral = true) => {
-      return devices.filter(d => d.sys === sys).reduce((acc, d) => {
-        const isCentral = /ústredň|nvr|rekordér|rack|dverná/i.test(d.name);
+    var devices = getDevicesFromUI().filter(function(d) { return d.inSz; });
+    function countBySys(sys, excludeCentral) {
+      if (excludeCentral === undefined) excludeCentral = true;
+      return devices.filter(function(d) { return d.sys === sys; }).reduce(function(acc, d) {
+        var isCentral = /ústredň|nvr|rekordér|rack|dverná/i.test(d.name);
         if (excludeCentral && isCentral) return acc;
         return acc + d.qty;
       }, 0);
-    };
+    }
 
-    document.querySelectorAll("#servicePriceBody tr").forEach(tr => {
-      const key = tr.dataset.rowkey;
-      const priceInput = tr.querySelector(".sp-price");
+    document.querySelectorAll("#servicePriceBody tr").forEach(function(tr) {
+      var key = tr.dataset.rowkey;
+      var priceInput = tr.querySelector(".sp-price");
       if (key === "EPS_Q") priceInput.value = (85 + Math.max(0, countBySys("EPS") - 30) * 1.0).toFixed(2);
       else if (key === "EPS_Y") priceInput.value = (160 + Math.max(0, countBySys("EPS") - 30) * 2.0).toFixed(2);
       else if (key === "HSP_Q") priceInput.value = 70;
@@ -1051,7 +1058,7 @@
       else if (key === "CCTV") priceInput.value = (60 + Math.max(0, countBySys("CCTV") - 4) * 7.0).toFixed(2);
       else if (key === "VTO") priceInput.value = (55 + Math.max(0, countBySys("VTO") - 2) * 4.0).toFixed(2);
       else if (key === "RACK") {
-        const isBigRack = devices.some(d => d.sys === "RACK" && /(18U|22U|27U|32U|42U|stojanov)/i.test(d.name));
+        var isBigRack = devices.some(function(d) { return d.sys === "RACK" && /(18U|22U|27U|32U|42U|stojanov)/i.test(d.name); });
         priceInput.value = isBigRack ? 85 : 45;
       }
     });
@@ -1059,33 +1066,32 @@
   }
 
   function recalcContractTotals() {
-    let subtotal = 0;
-    document.querySelectorAll("#servicePriceBody tr").forEach(tr => {
-      const times = parseFloat(tr.querySelector(".sp-times").value) || 0;
-      const price = parseFloat(tr.querySelector(".sp-price").value) || 0;
-      const rowSum = times * price;
+    var subtotal = 0;
+    document.querySelectorAll("#servicePriceBody tr").forEach(function(tr) {
+      var times = parseFloat(tr.querySelector(".sp-times").value) || 0;
+      var price = parseFloat(tr.querySelector(".sp-price").value) || 0;
+      var rowSum = times * price;
       subtotal += rowSum;
       tr.querySelector(".sp-row-total").textContent = formatEur(rowSum);
     });
 
-    const discountPct = parseFloat(document.getElementById("bundleDiscount").value) || 0;
-    const afterDiscount = subtotal * (1 - discountPct / 100);
-    const vatPct = parseFloat(document.getElementById("vatRate").value) || 0;
-    const vatAmount = afterDiscount * (vatPct / 100);
-    const totalWithVat = afterDiscount + vatAmount;
+    var discountPct = parseFloat(document.getElementById("bundleDiscount").value) || 0;
+    var afterDiscount = subtotal * (1 - discountPct / 100);
+    var vatPct = parseFloat(document.getElementById("vatRate").value) || 0;
+    var vatAmount = afterDiscount * (vatPct / 100);
+    var totalWithVat = afterDiscount + vatAmount;
 
     document.getElementById("contractSummarySub").textContent =
       vatPct > 0
-        ? `Základ bez DPH: ${formatEur(afterDiscount)}${discountPct > 0 ? ` (zľava -${discountPct} %)` : ''} | DPH (${vatPct} %): ${formatEur(vatAmount)} | Spolu s DPH: ${formatEur(totalWithVat)}`
-        : `Celkom (0 % DPH / prenos daňovej povinnosti): ${formatEur(afterDiscount)}`;
+        ? "Základ bez DPH: " + formatEur(afterDiscount) + (discountPct > 0 ? " (zľava -" + discountPct + " %)" : "") + " | DPH (" + vatPct + " %): " + formatEur(vatAmount) + " | Spolu s DPH: " + formatEur(totalWithVat)
+        : "Celkom (0 % DPH / prenos daňovej povinnosti): " + formatEur(afterDiscount);
 
-    document.getElementById("contractSummaryTotal").textContent = `${formatEur(afterDiscount)} bez DPH`;
-    return { subtotal, discountPct, afterDiscount, vatPct, vatAmount, totalWithVat };
+    document.getElementById("contractSummaryTotal").textContent = formatEur(afterDiscount) + " bez DPH";
+    return { subtotal: subtotal, discountPct: discountPct, afterDiscount: afterDiscount, vatPct: vatPct, vatAmount: vatAmount, totalWithVat: totalWithVat };
   }
 
-  // ================= ODOSIELANIE SMS PRIPOMIENOK =================
   function buildSmsText(site, systemsArr, dateIso) {
-    let tpl = document.getElementById("smsTemplateText").value;
+    var tpl = document.getElementById("smsTemplateText").value;
     return tpl
       .replace("{SYSTEMY}", (systemsArr || []).join(", "))
       .replace("{OBJEKT}", site || "Vašej prevádzke")
@@ -1093,28 +1099,28 @@
   }
 
   function triggerSmsApp(phone, message) {
-    const cleanPhone = String(phone || "").replace(/\s+/g, "");
+    var cleanPhone = String(phone || "").replace(/\s+/g, "");
     if (!cleanPhone) {
       alert("Klient nemá vyplnené telefónne číslo! Doplň ho v poli Mobil klienta.");
       return false;
     }
-    const ua = navigator.userAgent.toLowerCase();
-    const sep = (ua.indexOf("iphone") > -1 || ua.indexOf("ipad") > -1) ? "&" : "?";
-    window.location.href = `sms:${cleanPhone}${sep}body=${encodeURIComponent(message)}`;
+    var ua = navigator.userAgent.toLowerCase();
+    var sep = (ua.indexOf("iphone") > -1 || ua.indexOf("ipad") > -1) ? "&" : "?";
+    window.location.href = "sms:" + cleanPhone + sep + "body=" + encodeURIComponent(message);
     return true;
   }
 
   function sendSmsForCurrentClient() {
-    const d = collectAllFormData();
-    const msg = buildSmsText(d.siteAddress || d.cliName, d.systems, d.nextInspectionDate);
+    var d = collectAllFormData();
+    var msg = buildSmsText(d.siteAddress || d.cliName, d.systems, d.nextInspectionDate);
     triggerSmsApp(d.cliPhone, msg);
   }
 
   async function sendSmsFromArchive(idx, fromSupabase) {
-    const rec = fromSupabase ? window._loadedArchive[idx] : null;
-    const p = fromSupabase ? rec.payload : window._loadedLocalArchive[idx];
-    const phone = (rec && rec.client_phone) ? rec.client_phone : p.cliPhone;
-    const msg = buildSmsText(p.siteAddress || p.cliName, p.systems, p.nextInspectionDate);
+    var rec = fromSupabase ? window._loadedArchive[idx] : null;
+    var p = fromSupabase ? rec.payload : window._loadedLocalArchive[idx];
+    var phone = (rec && rec.client_phone) ? rec.client_phone : p.cliPhone;
+    var msg = buildSmsText(p.siteAddress || p.cliName, p.systems, p.nextInspectionDate);
 
     if (triggerSmsApp(phone, msg) && fromSupabase && supabaseClient) {
       await supabaseClient
@@ -1124,37 +1130,47 @@
     }
   }
 
-  // ================= PEČIATKA & PODPISOVÝ CANVAS =================
+  function resizeCanvasKeepContent(canvasId) {
+    var canvas = document.getElementById(canvasId);
+    if (!canvas) return;
+    var ctx = canvas.getContext("2d");
+    var data = canvas.width > 0 ? canvas.toDataURL() : null;
+    var rect = canvas.parentElement.getBoundingClientRect();
+    if (!rect.width) return;
+    canvas.width = rect.width;
+    canvas.height = rect.height || 146;
+    ctx.lineWidth = 2.2;
+    ctx.lineCap = "round";
+    ctx.strokeStyle = "#0f172a";
+    if (data && data.length > 1500) {
+      var img = new Image();
+      img.onload = function() { ctx.drawImage(img, 0, 0); };
+      img.src = data;
+    }
+  }
+
   function initSignatureCanvas(canvasId) {
-    const canvas = document.getElementById(canvasId);
-    const ctx = canvas.getContext("2d");
+    var canvas = document.getElementById(canvasId);
+    canvas.width = 340;
+    canvas.height = 146;
+    var ctx = canvas.getContext("2d");
+    ctx.lineWidth = 2.2;
+    ctx.lineCap = "round";
+    ctx.strokeStyle = "#0f172a";
 
-    const resize = () => {
-      const data = canvas.toDataURL();
-      const rect = canvas.parentElement.getBoundingClientRect();
-      canvas.width = rect.width || 340;
-      canvas.height = rect.height || 146;
-      ctx.lineWidth = 2.2;
-      ctx.lineCap = "round";
-      ctx.strokeStyle = "#0f172a";
-      if (data && data.length > 1000) {
-        const img = new Image();
-        img.onload = () => ctx.drawImage(img, 0, 0);
-        img.src = data;
-      }
-    };
-    setTimeout(resize, 60);
+    var drawing = false;
+    function pos(e) {
+      var r = canvas.getBoundingClientRect();
+      var clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      var clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      var scaleX = canvas.width / (r.width || 1);
+      var scaleY = canvas.height / (r.height || 1);
+      return { x: (clientX - r.left) * scaleX, y: (clientY - r.top) * scaleY };
+    }
 
-    let drawing = false;
-    const pos = (e) => {
-      const r = canvas.getBoundingClientRect();
-      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-      return { x: clientX - r.left, y: clientY - r.top };
-    };
-    const start = (e) => { e.preventDefault(); drawing = true; const p = pos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); };
-    const move = (e) => { if (!drawing) return; e.preventDefault(); const p = pos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); };
-    const stop = () => { drawing = false; };
+    function start(e) { e.preventDefault(); drawing = true; var p = pos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); }
+    function move(e) { if (!drawing) return; e.preventDefault(); var p = pos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); }
+    function stop() { drawing = false; }
 
     canvas.addEventListener("mousedown", start);
     canvas.addEventListener("mousemove", move);
@@ -1165,373 +1181,243 @@
   }
 
   function clearCanvas(id) {
-    const c = document.getElementById(id);
+    var c = document.getElementById(id);
     c.getContext("2d").clearRect(0, 0, c.width, c.height);
   }
 
   function isCanvasBlank(canvas) {
-    const blank = document.createElement("canvas");
+    var blank = document.createElement("canvas");
     blank.width = canvas.width;
     blank.height = canvas.height;
     return canvas.toDataURL() === blank.toDataURL();
   }
 
   function handleStampUpload(e) {
-    const file = e.target.files[0];
+    var file = e.target.files[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      localStorage.setItem("helmcore_stamp_img", ev.target.result);
+    var reader = new FileReader();
+    reader.onload = function(ev) {
+      safeStorageSet("helmcore_stamp_img", ev.target.result);
       showStampPreview(ev.target.result);
     };
     reader.readAsDataURL(file);
   }
 
   function showStampPreview(src) {
-    const img = document.getElementById("stampPreview");
-    const btn = document.getElementById("clearStampBtn");
+    var img = document.getElementById("stampPreview");
+    var btn = document.getElementById("clearStampBtn");
     img.src = src || "";
     img.style.display = src ? "block" : "none";
     btn.style.display = src ? "inline-block" : "none";
   }
 
   function removeStamp() {
-    localStorage.removeItem("helmcore_stamp_img");
+    safeStorageRemove("helmcore_stamp_img");
     document.getElementById("stampInput").value = "";
     showStampPreview(null);
   }
 
   function saveTechSignatureDefault() {
-    const c = document.getElementById("sigTech");
+    var c = document.getElementById("sigTech");
     if (isCanvasBlank(c)) return alert("Najprv sa podpíš do poľa Zhotoviteľa.");
-    localStorage.setItem("helmcore_tech_sig", c.toDataURL());
+    safeStorageSet("helmcore_tech_sig", c.toDataURL());
     alert("Tvoj podpis bol uložený predvolene.");
   }
 
   function loadSavedStampAndSignature() {
-    const savedStamp = localStorage.getItem("helmcore_stamp_img");
+    var savedStamp = safeStorageGet("helmcore_stamp_img");
     if (savedStamp) showStampPreview(savedStamp);
 
-    const savedSig = localStorage.getItem("helmcore_tech_sig");
+    var savedSig = safeStorageGet("helmcore_tech_sig");
     if (savedSig) {
-      setTimeout(() => {
-        const c = document.getElementById("sigTech");
-        const img = new Image();
-        img.onload = () => c.getContext("2d").drawImage(img, 0, 0);
+      setTimeout(function() {
+        var c = document.getElementById("sigTech");
+        var img = new Image();
+        img.onload = function() { c.getContext("2d").drawImage(img, 0, 0); };
         img.src = savedSig;
       }, 150);
     }
   }
 
-  // ================= GENEROVANIE A4 TLAČE =================
   function printMode(mode) {
-    const data = collectAllFormData();
+    var data = collectAllFormData();
     if ((mode === "contract" || mode === "both") && data.contractStatus === "declined") {
       if (!confirm("Tento klient má nastavený stav 'BEZ ZMLUVY – Klient nechce servis'. Naozaj chceš vytlačiť aj návrh Servisnej zmluvy?")) {
         if (mode === "both") mode = "protocol";
         else return;
       }
     }
-    let html = "";
+    var html = "";
     if (mode === "protocol" || mode === "both") html += buildProtocolHtml(data);
     if (mode === "contract" || mode === "both") html += buildContractHtml(data);
 
     document.getElementById("printArea").innerHTML = html;
-    setTimeout(() => window.print(), 180);
+    setTimeout(function() { window.print(); }, 180);
   }
 
   function buildPartiesHtml(d, leftTitle, rightTitle) {
-    return `
-      <div class="pdf-parties">
-        <div class="pdf-box">
-          <h4>${leftTitle}</h4>
-          <strong>${escapeHtml(d.supName)}</strong><br/>
-          ${escapeHtml(d.supIco)}<br/>
-          Sídlo: ${escapeHtml(d.supAddress)}<br/>
-          Zastúpený: ${escapeHtml(d.supTech)}<br/>
-          Kontakt: ${escapeHtml(d.supPhone)} ${d.supEmail ? '| ' + escapeHtml(d.supEmail) : ''}
-        </div>
-        <div class="pdf-box">
-          <h4>${rightTitle}</h4>
-          <strong>${escapeHtml(d.cliName || '................................................')}</strong><br/>
-          ${escapeHtml(d.cliIco || 'IČO / DIČ: ....................................')}<br/>
-          Sídlo: ${escapeHtml(d.cliAddress || '................................................')}<br/>
-          <strong>Miesto inštalácie:</strong> ${escapeHtml(d.siteAddress || '................................................')}<br/>
-          Zastúpený: ${escapeHtml(d.cliPerson || '..........................')} ${d.cliPhone ? '| Tel.: ' + escapeHtml(d.cliPhone) : ''}
-        </div>
-      </div>
-    `;
+    return '<div class="pdf-parties">' +
+      '<div class="pdf-box"><h4>' + leftTitle + '</h4>' +
+      '<strong>' + escapeHtml(d.supName) + '</strong><br/>' +
+      escapeHtml(d.supIco) + '<br/>' +
+      'Sídlo: ' + escapeHtml(d.supAddress) + '<br/>' +
+      'Zastúpený: ' + escapeHtml(d.supTech) + '<br/>' +
+      'Kontakt: ' + escapeHtml(d.supPhone) + (d.supEmail ? ' | ' + escapeHtml(d.supEmail) : '') +
+      '</div>' +
+      '<div class="pdf-box"><h4>' + rightTitle + '</h4>' +
+      '<strong>' + escapeHtml(d.cliName || '................................................') + '</strong><br/>' +
+      escapeHtml(d.cliIco || 'IČO / DIČ: ....................................') + '<br/>' +
+      'Sídlo: ' + escapeHtml(d.cliAddress || '................................................') + '<br/>' +
+      '<strong>Miesto inštalácie:</strong> ' + escapeHtml(d.siteAddress || '................................................') + '<br/>' +
+      'Zastúpený: ' + escapeHtml(d.cliPerson || '..........................') + (d.cliPhone ? ' | Tel.: ' + escapeHtml(d.cliPhone) : '') +
+      '</div></div>';
   }
 
   function buildSignaturesHtml(d, leftLabel, rightLabel) {
-    const stampHtml = (d.includeStamp && d.stampImg) ? `<img class="stamp-img" src="${d.stampImg}" alt="Pečiatka HelMcore" />` : "";
-    const techSigHtml = d.sigTechImg ? `<img class="sig-img" src="${d.sigTechImg}" alt="Podpis" />` : "";
-    const cliSigHtml = d.sigClientImg ? `<img class="sig-img" src="${d.sigClientImg}" alt="Podpis klienta" />` : "";
+    var stampHtml = (d.includeStamp && d.stampImg) ? '<img class="stamp-img" src="' + d.stampImg + '" alt="Pečiatka HelMcore" />' : '';
+    var techSigHtml = d.sigTechImg ? '<img class="sig-img" src="' + d.sigTechImg + '" alt="Podpis" />' : '';
+    var cliSigHtml = d.sigClientImg ? '<img class="sig-img" src="' + d.sigClientImg + '" alt="Podpis klienta" />' : '';
 
-    return `
-      <div class="pdf-signatures">
-        <div class="pdf-sig-card">
-          <div style="font-size:8.5pt; font-weight:700;">${leftLabel}</div>
-          <div class="pdf-sig-images">${stampHtml}${techSigHtml}</div>
-          <div style="border-top:1px dotted #64748b; padding-top:3px; font-size:8.5pt;">
-            V Košiciach dňa ${formatDateSk(d.handoverDate)} — <strong>${escapeHtml(d.supName)}</strong>
-          </div>
-        </div>
-        <div class="pdf-sig-card">
-          <div style="font-size:8.5pt; font-weight:700;">${rightLabel}</div>
-          <div class="pdf-sig-images">${cliSigHtml}</div>
-          <div style="border-top:1px dotted #64748b; padding-top:3px; font-size:8.5pt;">
-            Dňa ${formatDateSk(d.handoverDate)} — <strong>${escapeHtml(d.cliName || 'Objednávateľ')}</strong>
-          </div>
-        </div>
-      </div>
-    `;
+    return '<div class="pdf-signatures">' +
+      '<div class="pdf-sig-card"><div style="font-size:8.5pt; font-weight:700;">' + leftLabel + '</div>' +
+      '<div class="pdf-sig-images">' + stampHtml + techSigHtml + '</div>' +
+      '<div style="border-top:1px dotted #64748b; padding-top:3px; font-size:8.5pt;">V Košiciach dňa ' + formatDateSk(d.handoverDate) + ' — <strong>' + escapeHtml(d.supName) + '</strong></div></div>' +
+      '<div class="pdf-sig-card"><div style="font-size:8.5pt; font-weight:700;">' + rightLabel + '</div>' +
+      '<div class="pdf-sig-images">' + cliSigHtml + '</div>' +
+      '<div style="border-top:1px dotted #64748b; padding-top:3px; font-size:8.5pt;">Dňa ' + formatDateSk(d.handoverDate) + ' — <strong>' + escapeHtml(d.cliName || 'Objednávateľ') + '</strong></div></div>' +
+      '</div>';
   }
 
   function buildProtocolHtml(d) {
-    const opDevices = d.devices.filter(x => x.inOp);
-    const devRows = opDevices.length
-      ? opDevices.map((item, i) => `
-          <tr>
-            <td>${i + 1}.</td>
-            <td><strong>${escapeHtml(item.sys)}</strong></td>
-            <td>${escapeHtml(item.name)}</td>
-            <td>${escapeHtml(item.sn || '-')}</td>
-            <td style="text-align:center;">${item.qty} ${escapeHtml(item.unit)}</td>
-            <td>${escapeHtml(item.note || 'Funkčné / OK')}</td>
-          </tr>
-        `).join("")
-      : `<tr><td colspan="6">Podľa projektovej a skutkovej dokumentácie.</td></tr>`;
+    var opDevices = d.devices.filter(function(x) { return x.inOp; });
+    var devRows = opDevices.length
+      ? opDevices.map(function(item, i) {
+          return '<tr><td>' + (i + 1) + '.</td><td><strong>' + escapeHtml(item.sys) + '</strong></td><td>' + escapeHtml(item.name) + '</td><td>' + escapeHtml(item.sn || '-') + '</td><td style="text-align:center;">' + item.qty + ' ' + escapeHtml(item.unit) + '</td><td>' + escapeHtml(item.note || 'Funkčné / OK') + '</td></tr>';
+        }).join("")
+      : '<tr><td colspan="6">Podľa projektovej a skutkovej dokumentácie.</td></tr>';
 
-    // Špeciálna tabuľka parametrov EPS/HSP do PDF
-    let epsPdfBlock = "";
-    if (d.systems.includes("EPS") || d.systems.includes("HSP")) {
-      epsPdfBlock = `
-        <div class="pdf-section-title">Technické a zákonné parametre EPS / HSP (vyhláška MV SR č. 726/2002 Z. z.)</div>
-        <table class="pdf-table">
-          <tbody>
-            <tr>
-              <td style="width:32%;"><strong>Projekt skutočného vyhotovenia:</strong></td>
-              <td>${escapeHtml(d.epsProjectRef || 'Podľa odovzdanej dokumentácie skutkového stavu')}</td>
-              <td style="width:25%;"><strong>Osvedčenie technika:</strong></td>
-              <td>${escapeHtml(d.epsCertNumber || 'Podľa oprávnenia zhotoviteľa')}</td>
-            </tr>
-            <tr>
-              <td><strong>Záložné napájanie / AKU:</strong></td>
-              <td>${escapeHtml(d.epsBatteryInfo || 'Vyhovuje pre 72h prevádzku + poplach')}</td>
-              <td><strong>Prenos signálu (PCO/OPPO):</strong></td>
-              <td>${escapeHtml(d.epsPcoInfo || '-')}</td>
-            </tr>
-            <tr>
-              <td><strong>Ovládané požiarne náväznosti:</strong></td>
-              <td colspan="3">${escapeHtml(d.epsInterlocks || 'Bez externých náväzností / podľa projektu')}</td>
-            </tr>
-            <tr>
-              <td><strong>Odovzdané príslušenstvo EPS:</strong></td>
-              <td colspan="3">${escapeHtml(d.epsAccessories || '')}</td>
-            </tr>
-          </tbody>
-        </table>
-      `;
+    var epsPdfBlock = "";
+    if (d.systems.indexOf("EPS") !== -1 || d.systems.indexOf("HSP") !== -1) {
+      epsPdfBlock =
+        '<div class="pdf-section-title">Technické a zákonné parametre EPS / HSP (vyhláška MV SR č. 726/2002 Z. z.)</div>' +
+        '<table class="pdf-table"><tbody>' +
+        '<tr><td style="width:32%;"><strong>Projekt skutočného vyhotovenia:</strong></td><td>' + escapeHtml(d.epsProjectRef || 'Podľa odovzdanej dokumentácie skutkového stavu') + '</td><td style="width:25%;"><strong>Osvedčenie technika:</strong></td><td>' + escapeHtml(d.epsCertNumber || 'Podľa oprávnenia zhotoviteľa') + '</td></tr>' +
+        '<tr><td><strong>Záložné napájanie / AKU:</strong></td><td>' + escapeHtml(d.epsBatteryInfo || 'Vyhovuje pre 72h prevádzku + poplach') + '</td><td><strong>Prenos signálu (PCO/OPPO):</strong></td><td>' + escapeHtml(d.epsPcoInfo || '-') + '</td></tr>' +
+        '<tr><td><strong>Ovládané požiarne náväznosti:</strong></td><td colspan="3">' + escapeHtml(d.epsInterlocks || 'Bez externých náväzností / podľa projektu') + '</td></tr>' +
+        '<tr><td><strong>Odovzdané príslušenstvo EPS:</strong></td><td colspan="3">' + escapeHtml(d.epsAccessories || '') + '</td></tr>' +
+        '</tbody></table>';
     }
 
-    let checksHtml = "";
-    d.systems.forEach(sys => {
-      const cfg = SYSTEM_CHECKLISTS[sys];
+    var checksHtml = "";
+    d.systems.forEach(function(sys) {
+      var cfg = SYSTEM_CHECKLISTS[sys];
       if (!cfg) return;
-      const doneItems = cfg.items.filter((_, idx) => d.checks[`${sys}_${idx}`] !== false);
+      var doneItems = cfg.items.filter(function(_, idx) { return d.checks[sys + "_" + idx] !== false; });
       if (doneItems.length) {
-        checksHtml += `<div style="margin-bottom:4px;"><strong>${escapeHtml(cfg.title)}:</strong><ul style="margin:2px 0 4px 18px; padding:0; font-size:8.5pt;">` +
-          doneItems.map(li => `<li>✓ ${escapeHtml(li)}</li>`).join("") + `</ul></div>`;
+        checksHtml += '<div style="margin-bottom:4px;"><strong>' + escapeHtml(cfg.title) + ':</strong><ul style="margin:2px 0 4px 18px; padding:0; font-size:8.5pt;">' +
+          doneItems.map(function(li) { return '<li>✓ ' + escapeHtml(li) + '</li>'; }).join("") + '</ul></div>';
       }
     });
 
-    let legalNotes = [];
-    if (d.systems.includes("EPS") || d.systems.includes("HSP")) {
+    var legalNotes = [];
+    if (d.systems.indexOf("EPS") !== -1 || d.systems.indexOf("HSP") !== -1) {
       legalNotes.push("Prevádzkovateľ bol poučený o zákonnej povinnosti zabezpečovať denné, mesačné, štvrťročné a ročné kontroly EPS/HSP v zmysle § 15 vyhlášky MV SR č. 726/2002 Z. z. a riadne viesť Prevádzkovú knihu.");
     }
-    if (d.systems.includes("EZS")) {
+    if (d.systems.indexOf("EZS") !== -1) {
       legalNotes.push("Prevádzkovateľ potvrdzuje prevzatie prístupov k EZS a bol poučený o nutnosti zmeny predvolených užívateľských kódov.");
     }
-    if (d.systems.includes("CCTV")) {
+    if (d.systems.indexOf("CCTV") !== -1) {
       legalNotes.push("Prevádzkovateľ bol poučený o povinnostiach podľa GDPR a zákona č. 18/2018 Z. z. (označenie monitorovaného priestoru piktogramom a primeraná doba uchovávania záznamu).");
     }
 
-    const serviceChoiceNote = d.contractStatus === "declined"
-      ? `<p><strong>Vyjadrenie k pravidelnému servisu:</strong> Objednávateľ pri preberaní diela neuzatvoril so Zhotoviteľom zmluvu o pravidelnom servise a berie na vedomie, že zákonné odborné kontroly a údržbu zariadení (vrátane podmienok uznania predĺženej záruky a povinností podľa vyhl. č. 726/2002 Z. z.) si zabezpečuje na vlastnú zodpovednosť.</p>`
-      : "";
+    var serviceChoiceNote = d.contractStatus === "declined"
+      ? '<p><strong>Vyjadrenie k pravidelnému servisu:</strong> Objednávateľ pri preberaní diela neuzatvoril so Zhotoviteľom zmluvu o pravidelnom servise a berie na vedomie, že zákonné odborné kontroly a údržbu zariadení (vrátane povinností podľa vyhl. č. 726/2002 Z. z.) si zabezpečuje na vlastnú zodpovednosť.</p>'
+      : '';
 
-    return `
-      <div class="pdf-doc">
-        <div class="pdf-header">
-          <div>
-            <h2>ODOVZDÁVACÍ A PREBERACÍ PROTOKOL</h2>
-            <div style="font-size:9pt; color:#d4af37;">Zápis o funkčnej skúške, uvedení do prevádzky a zaškolení (${escapeHtml(d.systems.join(" • "))})</div>
-          </div>
-          <div class="doc-meta">
-            <strong>Číslo protokolu: ${escapeHtml(d.docNumber)}</strong><br/>
-            Dátum odovzdania: ${formatDateSk(d.handoverDate)}<br/>
-            Záručná doba: ${escapeHtml(d.warrantyMonths)} mesiacov
-          </div>
-        </div>
-
-        ${buildPartiesHtml(d, "Zhotoviteľ", "Objednávateľ / Preberajúci")}
-
-        <div class="pdf-section-title">1. Súpis odovzdávaných zariadení a nainštalovaných prvkov</div>
-        <table class="pdf-table">
-          <thead>
-            <tr>
-              <th style="width:26px;">#</th>
-              <th style="width:52px;">Systém</th>
-              <th>Názov prvku / Typ a špecifikácia</th>
-              <th style="width:92px;">S/N / Zóna</th>
-              <th style="width:55px;">Počet</th>
-              <th>Umiestnenie / Stav</th>
-            </tr>
-          </thead>
-          <tbody>${devRows}</tbody>
-        </table>
-
-        ${epsPdfBlock}
-
-        ${d.protocolCustomNotes ? `<div class="pdf-box" style="margin-bottom:7px;"><strong>Technická poznámka / konfigurácia:</strong> ${escapeHtml(d.protocolCustomNotes)}</div>` : ''}
-
-        <div class="pdf-section-title">2. Záznam o vykonaní funkčnej skúšky</div>
-        <div class="pdf-box" style="margin-bottom:7px;">${checksHtml || 'Funkčná skúška zariadení prebehla s výsledkom: VYHOVUJE.'}</div>
-
-        <div class="pdf-section-title">3. Odovzdaná dokumentácia, zaškolenie a preberacie vyhlásenie</div>
-        <div class="pdf-clauses">
-          <p><strong>Odovzdané doklady a príslušenstvo:</strong> ${escapeHtml(d.handedDocs)}</p>
-          ${d.trainedPersons ? `<p><strong>Zaškolená obsluha objednávateľa:</strong> ${escapeHtml(d.trainedPersons)}</p>` : ''}
-          <p><strong>Stav diela pri prevzatí:</strong> ${escapeHtml(d.defectsText)}</p>
-          ${legalNotes.map(n => `<p>• ${escapeHtml(n)}</p>`).join("")}
-          ${serviceChoiceNote}
-          <p>Podpisom protokolu Objednávateľ potvrdzuje prevzatie funkčného diela a zaškolenie obsluhy. Vlastnícke právo k dodaným prvkom prechádza na Objednávateľa až úplným zaplatením dohodnutej ceny diela.</p>
-        </div>
-
-        ${buildSignaturesHtml(d, "Odovzdal za Zhotoviteľa (pečiatka a podpis):", "Prevzal a bol zaškolený za Objednávateľa:")}
-      </div>
-    `;
+    return '<div class="pdf-doc">' +
+      '<div class="pdf-header"><div><h2>ODOVZDÁVACÍ A PREBERACÍ PROTOKOL</h2>' +
+      '<div style="font-size:9pt; color:#d4af37;">Zápis o funkčnej skúške, uvedení do prevádzky a zaškolení (' + escapeHtml(d.systems.join(" • ")) + ')</div></div>' +
+      '<div class="doc-meta"><strong>Číslo protokolu: ' + escapeHtml(d.docNumber) + '</strong><br/>Dátum odovzdania: ' + formatDateSk(d.handoverDate) + '<br/>Záručná doba: ' + escapeHtml(d.warrantyMonths) + ' mesiacov</div></div>' +
+      buildPartiesHtml(d, "Zhotoviteľ", "Objednávateľ / Preberajúci") +
+      '<div class="pdf-section-title">1. Súpis odovzdávaných zariadení a nainštalovaných prvkov</div>' +
+      '<table class="pdf-table"><thead><tr><th style="width:26px;">#</th><th style="width:52px;">Systém</th><th>Názov prvku / Typ a špecifikácia</th><th style="width:92px;">S/N / Zóna</th><th style="width:55px;">Počet</th><th>Umiestnenie / Stav</th></tr></thead><tbody>' + devRows + '</tbody></table>' +
+      epsPdfBlock +
+      (d.protocolCustomNotes ? '<div class="pdf-box" style="margin-bottom:7px;"><strong>Technická poznámka / konfigurácia:</strong> ' + escapeHtml(d.protocolCustomNotes) + '</div>' : '') +
+      '<div class="pdf-section-title">2. Záznam o vykonaní funkčnej skúšky</div>' +
+      '<div class="pdf-box" style="margin-bottom:7px;">' + (checksHtml || 'Funkčná skúška zariadení prebehla s výsledkom: VYHOVUJE.') + '</div>' +
+      '<div class="pdf-section-title">3. Odovzdaná dokumentácia, zaškolenie a preberacie vyhlásenie</div>' +
+      '<div class="pdf-clauses">' +
+      '<p><strong>Odovzdané doklady a príslušenstvo:</strong> ' + escapeHtml(d.handedDocs) + '</p>' +
+      (d.trainedPersons ? '<p><strong>Zaškolená obsluha objednávateľa:</strong> ' + escapeHtml(d.trainedPersons) + '</p>' : '') +
+      '<p><strong>Stav diela pri prevzatí:</strong> ' + escapeHtml(d.defectsText) + '</p>' +
+      legalNotes.map(function(n) { return '<p>• ' + escapeHtml(n) + '</p>'; }).join("") +
+      serviceChoiceNote +
+      '<p>Podpisom protokolu Objednávateľ potvrdzuje prevzatie funkčného diela a zaškolenie obsluhy. Vlastnícke právo k dodaným prvkom prechádza na Objednávateľa až úplným zaplatením dohodnutej ceny diela.</p>' +
+      '</div>' +
+      buildSignaturesHtml(d, "Odovzdal za Zhotoviteľa (pečiatka a podpis):", "Prevzal a bol zaškolený za Objednávateľa:") +
+      '</div>';
   }
 
   function buildContractHtml(d) {
-    const szDevices = d.devices.filter(x => x.inSz);
-    const szDevRows = szDevices.length
-      ? szDevices.map((item, i) => `
-          <tr>
-            <td>${i + 1}.</td>
-            <td><strong>${escapeHtml(item.sys)}</strong></td>
-            <td>${escapeHtml(item.name)}</td>
-            <td>${escapeHtml(item.sn || '-')}</td>
-            <td style="text-align:center;">${item.qty} ${escapeHtml(item.unit)}</td>
-            <td>${escapeHtml(item.note || '')}</td>
-          </tr>
-        `).join("")
-      : `<tr><td colspan="6">Zariadenia v rozsahu skutkového vyhotovenia na mieste inštalácie.</td></tr>`;
+    var szDevices = d.devices.filter(function(x) { return x.inSz; });
+    var szDevRows = szDevices.length
+      ? szDevices.map(function(item, i) {
+          return '<tr><td>' + (i + 1) + '.</td><td><strong>' + escapeHtml(item.sys) + '</strong></td><td>' + escapeHtml(item.name) + '</td><td>' + escapeHtml(item.sn || '-') + '</td><td style="text-align:center;">' + item.qty + ' ' + escapeHtml(item.unit) + '</td><td>' + escapeHtml(item.note || '') + '</td></tr>';
+        }).join("")
+      : '<tr><td colspan="6">Zariadenia v rozsahu skutkového vyhotovenia na mieste inštalácie.</td></tr>';
 
-    const serviceRowsHtml = d.serviceRows.map(r => `
-      <tr>
-        <td><strong>${escapeHtml(r.sys)}</strong></td>
-        <td>${escapeHtml(r.interval)}</td>
-        <td>${escapeHtml(r.desc)}</td>
-        <td style="text-align:center;">${r.times}x / rok</td>
-        <td style="text-align:right;">${formatEur(r.price)}</td>
-        <td style="text-align:right;"><strong>${formatEur(r.times * r.price)}</strong></td>
-      </tr>
-    `).join("");
+    var serviceRowsHtml = d.serviceRows.map(function(r) {
+      return '<tr><td><strong>' + escapeHtml(r.sys) + '</strong></td><td>' + escapeHtml(r.interval) + '</td><td>' + escapeHtml(r.desc) + '</td><td style="text-align:center;">' + r.times + 'x / rok</td><td style="text-align:right;">' + formatEur(r.price) + '</td><td style="text-align:right;"><strong>' + formatEur(r.times * r.price) + '</strong></td></tr>';
+    }).join("");
 
-    const vatNote = d.totals.vatPct > 0
-      ? `K uvedeným cenám bez DPH bude pripočítaná platná DPH (${d.totals.vatPct} %). Celková ročná cena pravidelných kontrol predstavuje <strong>${formatEur(d.totals.afterDiscount)} bez DPH</strong> (${formatEur(d.totals.totalWithVat)} s DPH).`
-      : `Uvedené ceny sú bez DPH (${formatEur(d.totals.afterDiscount)} / rok).`;
+    var vatNote = d.totals.vatPct > 0
+      ? 'K uvedeným cenám bez DPH bude pripočítaná platná DPH (' + d.totals.vatPct + ' %). Celková ročná cena pravidelných kontrol predstavuje <strong>' + formatEur(d.totals.afterDiscount) + ' bez DPH</strong> (' + formatEur(d.totals.totalWithVat) + ' s DPH).'
+      : 'Uvedené ceny sú bez DPH (' + formatEur(d.totals.afterDiscount) + ' / rok).';
 
-    return `
-      <div class="pdf-doc">
-        <div class="pdf-header">
-          <div>
-            <h2>ZMLUVA O PRAVIDELNOM SERVISE A KONTROLÁCH</h2>
-            <div style="font-size:9pt; color:#d4af37;">uzatvorená podľa § 269 ods. 2 Obchodného zákonníka (${escapeHtml(d.systems.join(" • "))})</div>
-          </div>
-          <div class="doc-meta">
-            <strong>Číslo zmluvy: ${escapeHtml(d.contractNumber)}</strong><br/>
-            Účinnosť od: ${formatDateSk(d.contractStartDate)}<br/>
-            Najbližšia kontrola: ${formatDateSk(d.nextInspectionDate)}
-          </div>
-        </div>
-
-        ${buildPartiesHtml(d, "Poskytovateľ servisu", "Objednávateľ")}
-
-        <div class="pdf-section-title">Čl. I – Predmet zmluvy a špecifikácia servisovaných prvkov (Príloha č. 1)</div>
-        <div class="pdf-clauses">
-          <p>1. Predmetom zmluvy je záväzok Poskytovateľa vykonávať pre Objednávateľa pravidelné odborné kontroly, profylaktickú údržbu, funkčné skúšky a poruchový servis na zariadeniach umiestnených na objekte: <strong>${escapeHtml(d.siteAddress || d.cliAddress)}</strong>.</p>
-        </div>
-
-        <table class="pdf-table">
-          <thead>
-            <tr>
-              <th style="width:26px;">#</th>
-              <th style="width:52px;">Systém</th>
-              <th>Servisované zariadenie / Presný typ prvku</th>
-              <th style="width:92px;">S/N / Zóna</th>
-              <th style="width:55px;">Počet</th>
-              <th>Umiestnenie / Poznámka</th>
-            </tr>
-          </thead>
-          <tbody>${szDevRows}</tbody>
-        </table>
-
-        <div class="pdf-section-title">Čl. II – Intervaly kontrol, rozsah prác a Cenník pravidelného servisu</div>
-        <table class="pdf-table">
-          <thead>
-            <tr>
-              <th style="width:50px;">Systém</th>
-              <th style="width:145px;">Interval kontroly</th>
-              <th>Rozsah výkonu kontroly</th>
-              <th style="width:60px;">Počet/rok</th>
-              <th style="width:76px;">Cena / výkon</th>
-              <th style="width:82px;">Ročne bez DPH</th>
-            </tr>
-          </thead>
-          <tbody>${serviceRowsHtml}</tbody>
-        </table>
-
-        <div class="pdf-clauses">
-          <p>1. ${vatNote} ${d.totals.discountPct > 0 ? `(Započítaná zľava za súbeh systémov ${d.totals.discountPct} %.)` : ''}</p>
-          <p>2. <strong>Servisné práce mimo paušálu:</strong> Pracovné dni (7:30 – 16:00): <strong>${formatEur(d.rateWorkday)} bez DPH / hod.</strong> | Mimo pracovnej doby, víkendy a sviatky: <strong>${formatEur(d.rateEmergency)} bez DPH / hod.</strong> (${escapeHtml(d.rateRemote)}).</p>
-          <p>3. <strong>Doprava:</strong> ${escapeHtml(d.transportTerms)}</p>
-          <p>4. ${escapeHtml(d.contractCustomNotes)}</p>
-        </div>
-
-        <div class="pdf-section-title">Čl. III – Reakčný čas (SLA), povinnosti prevádzkovateľa, výluky a ukončenie</div>
-        <div class="pdf-clauses">
-          <p>1. <strong>Reakčný čas na poruchu:</strong> Nastúpenie na diagnostiku poruchy <strong>${escapeHtml(d.slaHours)}</strong> v pracovných dňoch od nahlásenia Objednávateľom.</p>
-          ${(d.systems.includes("EPS") || d.systems.includes("HSP")) ? `<p>2. <strong>Osobitné ustanovenie pre EPS a HSP:</strong> Dennú a mesačnú kontrolu v zmysle § 15 vyhlášky MV SR č. 726/2002 Z. z. vykonáva Prevádzkovateľ prostredníctvom zaškolenej obsluhy. Poskytovateľ vykonáva štvrťročné a ročné kontroly a o výsledku vykoná zápis do Prevádzkovej knihy. Poskytovateľ je oprávnený vopred notifikovať Objednávateľa o blížiacom sa termíne kontroly prostredníctvom SMS alebo e-mailu.</p>` : ''}
-          <p>3. <strong>Výluky z paušálu:</strong> Cena pravidelných kontrol nezahŕňa náhradné diely, výmenu záložných akumulátorov po skončení ich životnosti, vysokozdvižnú plošinu nad 3,5 m ani opravy porúch spôsobených prepätím, bleskom, živelnou udalosťou, vandalizmom či neodborným zásahom tretej osoby.</p>
-          <p>4. Zmluva sa uzatvára na dobu neurčitú s 3-mesačnou výpovednou lehotou.</p>
-        </div>
-
-        ${buildSignaturesHtml(d, "Za Poskytovateľa servisu (pečiatka a podpis):", "Za Objednávateľa (súhlas so zmluvou):")}
-      </div>
-    `;
+    return '<div class="pdf-doc">' +
+      '<div class="pdf-header"><div><h2>ZMLUVA O PRAVIDELNOM SERVISE A KONTROLÁCH</h2>' +
+      '<div style="font-size:9pt; color:#d4af37;">uzatvorená podľa § 269 ods. 2 Obchodného zákonníka (' + escapeHtml(d.systems.join(" • ")) + ')</div></div>' +
+      '<div class="doc-meta"><strong>Číslo zmluvy: ' + escapeHtml(d.contractNumber) + '</strong><br/>Účinnosť od: ' + formatDateSk(d.contractStartDate) + '<br/>Najbližšia kontrola: ' + formatDateSk(d.nextInspectionDate) + '</div></div>' +
+      buildPartiesHtml(d, "Poskytovateľ servisu", "Objednávateľ") +
+      '<div class="pdf-section-title">Čl. I – Predmet zmluvy a špecifikácia servisovaných prvkov (Príloha č. 1)</div>' +
+      '<div class="pdf-clauses"><p>1. Predmetom zmluvy je záväzok Poskytovateľa vykonávať pre Objednávateľa pravidelné odborné kontroly, profylaktickú údržbu, funkčné skúšky a poruchový servis na zariadeniach umiestnených na objekte: <strong>' + escapeHtml(d.siteAddress || d.cliAddress) + '</strong>.</p></div>' +
+      '<table class="pdf-table"><thead><tr><th style="width:26px;">#</th><th style="width:52px;">Systém</th><th>Servisované zariadenie / Presný typ prvku</th><th style="width:92px;">S/N / Zóna</th><th style="width:55px;">Počet</th><th>Umiestnenie / Poznámka</th></tr></thead><tbody>' + szDevRows + '</tbody></table>' +
+      '<div class="pdf-section-title">Čl. II – Intervaly kontrol, rozsah prác a Cenník pravidelného servisu</div>' +
+      '<table class="pdf-table"><thead><tr><th style="width:50px;">Systém</th><th style="width:145px;">Interval kontroly</th><th>Rozsah výkonu kontroly</th><th style="width:60px;">Počet/rok</th><th style="width:76px;">Cena / výkon</th><th style="width:82px;">Ročne bez DPH</th></tr></thead><tbody>' + serviceRowsHtml + '</tbody></table>' +
+      '<div class="pdf-clauses">' +
+      '<p>1. ' + vatNote + (d.totals.discountPct > 0 ? ' (Započítaná zľava za súbeh systémov ' + d.totals.discountPct + ' %.)' : '') + '</p>' +
+      '<p>2. <strong>Servisné práce mimo paušálu:</strong> Pracovné dni (7:30 – 16:00): <strong>' + formatEur(d.rateWorkday) + ' bez DPH / hod.</strong> | Mimo pracovnej doby, víkendy a sviatky: <strong>' + formatEur(d.rateEmergency) + ' bez DPH / hod.</strong> (' + escapeHtml(d.rateRemote) + ').</p>' +
+      '<p>3. <strong>Doprava:</strong> ' + escapeHtml(d.transportTerms) + '</p>' +
+      '<p>4. ' + escapeHtml(d.contractCustomNotes) + '</p></div>' +
+      '<div class="pdf-section-title">Čl. III – Reakčný čas (SLA), povinnosti prevádzkovateľa, výluky a ukončenie</div>' +
+      '<div class="pdf-clauses">' +
+      '<p>1. <strong>Reakčný čas na poruchu:</strong> Nastúpenie na diagnostiku poruchy <strong>' + escapeHtml(d.slaHours) + '</strong> v pracovných dňoch od nahlásenia Objednávateľom.</p>' +
+      ((d.systems.indexOf("EPS") !== -1 || d.systems.indexOf("HSP") !== -1) ? '<p>2. <strong>Osobitné ustanovenie pre EPS a HSP:</strong> Dennú a mesačnú kontrolu v zmysle § 15 vyhlášky MV SR č. 726/2002 Z. z. vykonáva Prevádzkovateľ prostredníctvom zaškolenej obsluhy. Poskytovateľ vykonáva štvrťročné a ročné kontroly a o výsledku vykoná zápis do Prevádzkovej knihy. Poskytovateľ je oprávnený vopred notifikovať Objednávateľa o blížiacom sa termíne kontroly prostredníctvom SMS alebo e-mailu.</p>' : '') +
+      '<p>3. <strong>Výluky z paušálu:</strong> Cena pravidelných kontrol nezahŕňa náhradné diely, výmenu záložných akumulátorov po skončení ich životnosti, vysokozdvižnú plošinu nad 3,5 m ani opravy porúch spôsobených prepätím, bleskom, živelnou udalosťou, vandalizmom či neodborným zásahom tretej osoby.</p>' +
+      '<p>4. Zmluva sa uzatvára na dobu neurčitú s 3-mesačnou výpovednou lehotou.</p></div>' +
+      buildSignaturesHtml(d, "Za Poskytovateľa servisu (pečiatka a podpis):", "Za Objednávateľa (súhlas so zmluvou):") +
+      '</div>';
   }
 
-  // ================= ZBER DÁT, SUPABASE ARCHÍV & POTVRDZOVANIE ZMLÚV =================
   function collectAllFormData() {
-    const checks = {};
-    document.querySelectorAll("#dynamicChecklists input[type='checkbox']").forEach(cb => {
+    var checks = {};
+    document.querySelectorAll("#dynamicChecklists input[type='checkbox']").forEach(function(cb) {
       checks[cb.dataset.key] = cb.checked;
     });
 
-    const serviceRows = Array.from(document.querySelectorAll("#servicePriceBody tr")).map(tr => ({
-      rowKey: tr.dataset.rowkey,
-      sys: tr.dataset.sys,
-      interval: tr.querySelector(".sp-interval").value,
-      desc: tr.querySelector(".sp-desc").value,
-      times: parseFloat(tr.querySelector(".sp-times").value) || 1,
-      price: parseFloat(tr.querySelector(".sp-price").value) || 0
-    }));
+    var serviceRows = Array.from(document.querySelectorAll("#servicePriceBody tr")).map(function(tr) {
+      return {
+        rowKey: tr.dataset.rowkey,
+        sys: tr.dataset.sys,
+        interval: tr.querySelector(".sp-interval").value,
+        desc: tr.querySelector(".sp-desc").value,
+        times: parseFloat(tr.querySelector(".sp-times").value) || 1,
+        price: parseFloat(tr.querySelector(".sp-price").value) || 0
+      };
+    });
 
-    const cTech = document.getElementById("sigTech");
-    const cClient = document.getElementById("sigClient");
+    var cTech = document.getElementById("sigTech");
+    var cClient = document.getElementById("sigClient");
 
     return {
       docNumber: document.getElementById("docNumber").value.trim(),
@@ -1559,7 +1445,7 @@
       epsBatteryInfo: document.getElementById("epsBatteryInfo").value,
       epsInterlocks: document.getElementById("epsInterlocks").value,
       epsAccessories: document.getElementById("epsAccessories").value,
-      checks,
+      checks: checks,
       handedDocs: document.getElementById("handedDocs").value,
       protocolCustomNotes: document.getElementById("protocolCustomNotes").value,
       defectsText: document.getElementById("defectsText").value,
@@ -1575,52 +1461,60 @@
       transportTerms: document.getElementById("transportTerms").value,
       contractCustomNotes: document.getElementById("contractCustomNotes").value,
       smsTemplateText: document.getElementById("smsTemplateText").value,
-      serviceRows,
+      serviceRows: serviceRows,
       totals: recalcContractTotals(),
       includeStamp: document.getElementById("includeStampChk").checked,
-      stampImg: localStorage.getItem("helmcore_stamp_img") || null,
+      stampImg: safeStorageGet("helmcore_stamp_img") || null,
       sigTechImg: isCanvasBlank(cTech) ? null : cTech.toDataURL(),
       sigClientImg: isCanvasBlank(cClient) ? null : cClient.toDataURL()
     };
   }
 
   function initSupabaseFromStorage() {
-    const url = localStorage.getItem("helmcore_sb_url") || DEFAULT_SUPABASE_URL;
-    const key = localStorage.getItem("helmcore_sb_key") || DEFAULT_SUPABASE_ANON_KEY;
+    var url = normalizeSupabaseUrl(safeStorageGet("helmcore_sb_url") || DEFAULT_SUPABASE_URL);
+    var key = String(safeStorageGet("helmcore_sb_key") || DEFAULT_SUPABASE_ANON_KEY).trim();
     document.getElementById("sbUrl").value = url;
     document.getElementById("sbKey").value = key;
+    supabaseClient = null;
     if (url && key && window.supabase) {
-      supabaseClient = window.supabase.createClient(url, key);
+      try {
+        supabaseClient = window.supabase.createClient(url, key);
+      } catch (err) {
+        console.error("Supabase init error:", err);
+      }
     }
   }
 
   function saveSupabaseConfig() {
-    localStorage.setItem("helmcore_sb_url", document.getElementById("sbUrl").value.trim());
-    localStorage.setItem("helmcore_sb_key", document.getElementById("sbKey").value.trim());
+    var cleanUrl = normalizeSupabaseUrl(document.getElementById("sbUrl").value);
+    var cleanKey = document.getElementById("sbKey").value.trim();
+    document.getElementById("sbUrl").value = cleanUrl;
+    safeStorageSet("helmcore_sb_url", cleanUrl);
+    safeStorageSet("helmcore_sb_key", cleanKey);
     initSupabaseFromStorage();
-    document.getElementById("sbStatus").textContent = "Pripojenie uložené.";
+    document.getElementById("sbStatus").textContent = supabaseClient ? "✅ Pripojené k Supabase!" : "⚠️ Skontroluj URL a kľúč.";
     loadArchiveList();
   }
 
   async function saveToSupabase() {
-    const payload = collectAllFormData();
+    var payload = collectAllFormData();
     if (!payload.cliName || !payload.siteAddress) {
       alert("Vyplň aspoň Objednávateľa a Miesto inštalácie.");
       return;
     }
 
-    const localDocs = JSON.parse(localStorage.getItem("helmcore_local_docs") || "[]");
-    const existingIdx = localDocs.findIndex(x => x.docNumber === payload.docNumber);
+    var localDocs = JSON.parse(safeStorageGet("helmcore_local_docs") || "[]");
+    var existingIdx = localDocs.findIndex(function(x) { return x.docNumber === payload.docNumber; });
     if (existingIdx >= 0) localDocs[existingIdx] = payload;
     else localDocs.unshift(payload);
-    localStorage.setItem("helmcore_local_docs", JSON.stringify(localDocs.slice(0, 80)));
+    safeStorageSet("helmcore_local_docs", JSON.stringify(localDocs.slice(0, 80)));
 
     if (!supabaseClient) {
-      alert("Uložené lokálne v prehliadači! Pre uloženie do cloudu zadaj Supabase URL a Key v Prehľade zmlúv.");
+      alert("Doklad sa uložil v prehliadači! Pre odoslanie do Supabase klikni hore na 'Prehľad zmlúv & SMS kontroly' a vlož tam Supabase URL a Anon Key.");
       return;
     }
 
-    const row = {
+    var row = {
       doc_number: payload.docNumber,
       contract_number: payload.contractNumber,
       contract_status: payload.contractStatus,
@@ -1635,7 +1529,7 @@
       updated_at: new Date().toISOString()
     };
 
-    let res = currentRecordId
+    var res = currentRecordId
       ? await supabaseClient.from("handover_service_docs").update(row).eq("id", currentRecordId).select().single()
       : await supabaseClient.from("handover_service_docs").insert(row).select().single();
 
@@ -1643,7 +1537,7 @@
       alert("Uložené lokálne, ale Supabase vrátil chybu: " + res.error.message);
     } else {
       currentRecordId = res.data.id;
-      alert(`✅ Doklad uložený! Stav zmluvy: ${statusLabelText(payload.contractStatus)}`);
+      alert("✅ Doklad uložený do Supabase! Stav zmluvy: " + statusLabelText(payload.contractStatus));
     }
   }
 
@@ -1654,22 +1548,22 @@
   }
 
   function statusBadgeHtml(st) {
-    if (st === "active") return `<span class="status-badge st-active">✅ Potvrdená zmluva</span>`;
-    if (st === "declined") return `<span class="status-badge st-declined">❌ Bez zmluvy</span>`;
-    return `<span class="status-badge st-draft">⏳ Čaká na potvrdenie</span>`;
+    if (st === "active") return '<span class="status-badge st-active">✅ Potvrdená zmluva</span>';
+    if (st === "declined") return '<span class="status-badge st-declined">❌ Bez zmluvy</span>';
+    return '<span class="status-badge st-draft">⏳ Čaká na potvrdenie</span>';
   }
 
   function daysUntil(isoDate) {
     if (!isoDate) return null;
-    const target = new Date(isoDate + "T00:00:00");
-    const now = new Date();
+    var target = new Date(isoDate + "T00:00:00");
+    var now = new Date();
     now.setHours(0,0,0,0);
     return Math.round((target - now) / (1000 * 60 * 60 * 24));
   }
 
   function setArchiveFilter(flt) {
     currentArchiveFilter = flt;
-    ["all","active","draft","declined","due"].forEach(k => {
+    ["all","active","draft","declined","due"].forEach(function(k) {
       document.getElementById("flt_" + k).classList.toggle("btn-gold", k === flt);
     });
     renderArchiveItems();
@@ -1685,33 +1579,34 @@
 
   async function loadArchiveList() {
     if (supabaseClient) {
-      const { data, error } = await supabaseClient
+      var res = await supabaseClient
         .from("handover_service_docs")
         .select("*")
         .order("next_inspection_date", { ascending: true })
         .limit(100);
 
-      if (!error && data) {
+      if (!res.error && res.data) {
         window._archiveFromSupabase = true;
-        window._loadedArchive = data;
+        window._loadedArchive = res.data;
         renderArchiveItems();
         return;
       }
     }
     window._archiveFromSupabase = false;
-    window._loadedLocalArchive = JSON.parse(localStorage.getItem("helmcore_local_docs") || "[]");
+    window._loadedLocalArchive = JSON.parse(safeStorageGet("helmcore_local_docs") || "[]");
     renderArchiveItems();
   }
 
   function renderArchiveItems() {
-    const box = document.getElementById("archiveList");
-    const fromSb = window._archiveFromSupabase;
-    const rawList = fromSb ? (window._loadedArchive || []) : (window._loadedLocalArchive || []);
+    var box = document.getElementById("archiveList");
+    var fromSb = !!window._archiveFromSupabase;
+    var rawList = fromSb ? (window._loadedArchive || []) : (window._loadedLocalArchive || []);
 
-    const filtered = rawList.map((item, idx) => ({ item, idx })).filter(({ item }) => {
-      const st = fromSb ? (item.contract_status || item.payload?.contractStatus || "draft") : (item.contractStatus || "draft");
-      const nextDate = fromSb ? item.next_inspection_date : item.nextInspectionDate;
-      const dLeft = daysUntil(nextDate);
+    var filtered = rawList.map(function(item, idx) { return { item: item, idx: idx }; }).filter(function(entry) {
+      var item = entry.item;
+      var st = fromSb ? (item.contract_status || (item.payload && item.payload.contractStatus) || "draft") : (item.contractStatus || "draft");
+      var nextDate = fromSb ? item.next_inspection_date : item.nextInspectionDate;
+      var dLeft = daysUntil(nextDate);
 
       if (currentArchiveFilter === "all") return true;
       if (currentArchiveFilter === "due") return st === "active" && dLeft !== null && dLeft <= 30;
@@ -1719,59 +1614,47 @@
     });
 
     if (!filtered.length) {
-      box.innerHTML = "<p style='color:var(--muted);'>Pre zvolený filter sa nenašli žiadne záznamy.</p>";
+      box.innerHTML = "<p style='color:var(--muted);'>Zatiaľ sa nenašli žiadne uložené záznamy pre tento filter.</p>";
       return;
     }
 
-    box.innerHTML = filtered.map(({ item, idx }) => {
-      const p = fromSb ? item.payload : item;
-      const st = fromSb ? (item.contract_status || p.contractStatus || "draft") : (p.contractStatus || "draft");
-      const nextDate = fromSb ? item.next_inspection_date : p.nextInspectionDate;
-      const phone = fromSb ? (item.client_phone || p.cliPhone || "") : (p.cliPhone || "");
-      const dLeft = daysUntil(nextDate);
+    box.innerHTML = filtered.map(function(entry) {
+      var item = entry.item;
+      var idx = entry.idx;
+      var p = fromSb ? item.payload : item;
+      var st = fromSb ? (item.contract_status || p.contractStatus || "draft") : (p.contractStatus || "draft");
+      var nextDate = fromSb ? item.next_inspection_date : p.nextInspectionDate;
+      var phone = fromSb ? (item.client_phone || p.cliPhone || "") : (p.cliPhone || "");
+      var dLeft = daysUntil(nextDate);
 
-      let dueInfo = `Kontrola: ${formatDateSk(nextDate)}`;
+      var dueInfo = "Kontrola: " + formatDateSk(nextDate);
       if (dLeft !== null && st !== "declined") {
-        if (dLeft < 0) dueInfo = `<strong style="color:#ef4444;">⚠️ Po termíne ${Math.abs(dLeft)} dní (${formatDateSk(nextDate)})</strong>`;
-        else if (dLeft <= 21) dueInfo = `<strong style="color:#fbbf24;">🔔 O ${dLeft} dní (${formatDateSk(nextDate)})</strong>`;
+        if (dLeft < 0) dueInfo = '<strong style="color:#ef4444;">⚠️ Po termíne ' + Math.abs(dLeft) + ' dní (' + formatDateSk(nextDate) + ')</strong>';
+        else if (dLeft <= 21) dueInfo = '<strong style="color:#fbbf24;">🔔 O ' + dLeft + ' dní (' + formatDateSk(nextDate) + ')</strong>';
       }
 
-      return `
-        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; padding:10px; border-bottom:1px solid var(--border); gap:10px;">
-          <div style="flex:1; min-width:250px;">
-            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-              <strong style="color:var(--gold);">${escapeHtml(p.cliName)}</strong>
-              ${statusBadgeHtml(st)}
-              <small style="color:var(--muted);">(${escapeHtml(p.docNumber)})</small>
-            </div>
-            <div style="font-size:12.5px; margin-top:3px;">
-              📍 ${escapeHtml(p.siteAddress)} | Systémy: <strong>${(p.systems||[]).join(", ")}</strong> | ${dueInfo}
-              ${phone ? ` | 📞 ${escapeHtml(phone)}` : ''}
-            </div>
-          </div>
-
-          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-            <select onchange="quickChangeStatus(${idx}, this.value, ${fromSb})" style="width:auto; padding:5px 8px; font-size:12px;">
-              <option value="draft" ${st==='draft'?'selected':''}>⏳ Návrh</option>
-              <option value="active" ${st==='active'?'selected':''}>✅ Potvrdená</option>
-              <option value="declined" ${st==='declined'?'selected':''}>❌ Bez zmluvy</option>
-            </select>
-            <button class="btn-sms" style="padding:6px 10px; font-size:12px;" onclick="sendSmsFromArchive(${idx}, ${fromSb})" title="Predvyplniť SMS o kontrole v mobile">📱 SMS</button>
-            <button style="padding:6px 10px; font-size:12px;" onclick="advanceInspectionDone(${idx}, ${fromSb})" title="Posunúť dátum ďalšej kontroly po vykonaní">+ Posunúť termín</button>
-            <button style="padding:6px 10px; font-size:12px;" onclick="restoreRecordFromArchive(${idx}, ${fromSb})">✏️ Otvoriť</button>
-          </div>
-        </div>
-      `;
+      return '<div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; padding:10px; border-bottom:1px solid var(--border); gap:10px;">' +
+        '<div style="flex:1; min-width:250px;">' +
+        '<div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;"><strong style="color:var(--gold);">' + escapeHtml(p.cliName) + '</strong> ' + statusBadgeHtml(st) + ' <small style="color:var(--muted);">(' + escapeHtml(p.docNumber) + ')</small></div>' +
+        '<div style="font-size:12.5px; margin-top:3px;">📍 ' + escapeHtml(p.siteAddress) + ' | Systémy: <strong>' + (p.systems || []).join(", ") + '</strong> | ' + dueInfo + (phone ? ' | 📞 ' + escapeHtml(phone) : '') + '</div></div>' +
+        '<div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">' +
+        '<select onchange="quickChangeStatus(' + idx + ', this.value, ' + fromSb + ')" style="width:auto; padding:5px 8px; font-size:12px;">' +
+        '<option value="draft" ' + (st === 'draft' ? 'selected' : '') + '>⏳ Návrh</option>' +
+        '<option value="active" ' + (st === 'active' ? 'selected' : '') + '>✅ Potvrdená</option>' +
+        '<option value="declined" ' + (st === 'declined' ? 'selected' : '') + '>❌ Bez zmluvy</option></select>' +
+        '<button type="button" class="btn-sms" style="padding:6px 10px; font-size:12px;" onclick="sendSmsFromArchive(' + idx + ', ' + fromSb + ')">📱 SMS</button>' +
+        '<button type="button" style="padding:6px 10px; font-size:12px;" onclick="advanceInspectionDone(' + idx + ', ' + fromSb + ')">+ Posunúť termín</button>' +
+        '<button type="button" style="padding:6px 10px; font-size:12px;" onclick="restoreRecordFromArchive(' + idx + ', ' + fromSb + ')">✏️ Otvoriť</button>' +
+        '</div></div>';
     }).join("");
   }
 
-  // Rýchle potvrdenie / zmena stavu zmluvy jedným klikom v zozname
   async function quickChangeStatus(idx, newStatus, fromSb) {
     if (fromSb && supabaseClient) {
-      const rec = window._loadedArchive[idx];
+      var rec = window._loadedArchive[idx];
       rec.contract_status = newStatus;
       rec.payload.contractStatus = newStatus;
-      const annual = newStatus === "active" ? (rec.payload.totals?.afterDiscount || 0) : 0;
+      var annual = newStatus === "active" ? ((rec.payload.totals && rec.payload.totals.afterDiscount) || 0) : 0;
       await supabaseClient.from("handover_service_docs").update({
         contract_status: newStatus,
         annual_contract_total: annual,
@@ -1779,21 +1662,20 @@
         updated_at: new Date().toISOString()
       }).eq("id", rec.id);
     } else {
-      const list = window._loadedLocalArchive;
+      var list = window._loadedLocalArchive;
       list[idx].contractStatus = newStatus;
-      localStorage.setItem("helmcore_local_docs", JSON.stringify(list));
+      safeStorageSet("helmcore_local_docs", JSON.stringify(list));
     }
     renderArchiveItems();
   }
 
-  // Posunutie termínu po vykonaní kontroly (o 3 mesiace pri EPS/HSP, inak o 12 mesiacov)
   async function advanceInspectionDone(idx, fromSb) {
-    const rec = fromSb ? window._loadedArchive[idx] : null;
-    const p = fromSb ? rec.payload : window._loadedLocalArchive[idx];
-    const current = new Date((fromSb ? rec.next_inspection_date : p.nextInspectionDate) || new Date());
-    const stepMonths = ((p.systems || []).includes("EPS") || (p.systems || []).includes("HSP")) ? 3 : 12;
+    var rec = fromSb ? window._loadedArchive[idx] : null;
+    var p = fromSb ? rec.payload : window._loadedLocalArchive[idx];
+    var current = new Date((fromSb ? rec.next_inspection_date : p.nextInspectionDate) || new Date());
+    var stepMonths = ((p.systems || []).indexOf("EPS") !== -1 || (p.systems || []).indexOf("HSP") !== -1) ? 3 : 12;
     current.setMonth(current.getMonth() + stepMonths);
-    const nextIso = current.toISOString().split("T")[0];
+    var nextIso = current.toISOString().split("T")[0];
 
     p.nextInspectionDate = nextIso;
     if (fromSb && supabaseClient) {
@@ -1804,14 +1686,14 @@
         updated_at: new Date().toISOString()
       }).eq("id", rec.id);
     } else {
-      localStorage.setItem("helmcore_local_docs", JSON.stringify(window._loadedLocalArchive));
+      safeStorageSet("helmcore_local_docs", JSON.stringify(window._loadedLocalArchive));
     }
     renderArchiveItems();
   }
 
   function restoreRecordFromArchive(idx, fromSupabase) {
-    const rec = fromSupabase ? window._loadedArchive[idx] : null;
-    const p = fromSupabase ? rec.payload : window._loadedLocalArchive[idx];
+    var rec = fromSupabase ? window._loadedArchive[idx] : null;
+    var p = fromSupabase ? rec.payload : window._loadedLocalArchive[idx];
     currentRecordId = fromSupabase ? rec.id : null;
 
     document.getElementById("docNumber").value = p.docNumber || "";
@@ -1833,14 +1715,14 @@
     document.getElementById("epsInterlocks").value = p.epsInterlocks || "";
     document.getElementById("epsAccessories").value = p.epsAccessories || "";
 
-    document.querySelectorAll("#sysPills input[type='checkbox']").forEach(cb => {
-      cb.checked = (p.systems || []).includes(cb.value);
+    document.querySelectorAll("#sysPills input[type='checkbox']").forEach(function(cb) {
+      cb.checked = (p.systems || []).indexOf(cb.value) !== -1;
     });
     onSystemsChange();
 
-    const tbody = document.getElementById("deviceTableBody");
+    var tbody = document.getElementById("deviceTableBody");
     tbody.innerHTML = "";
-    (p.devices || []).forEach(d => addDeviceRow(d));
+    (p.devices || []).forEach(function(d) { addDeviceRow(d); });
 
     renderChecklists(p.checks || {});
     document.getElementById("handedDocs").value = p.handedDocs || "";
@@ -1851,7 +1733,7 @@
     document.getElementById("contractStartDate").value = p.contractStartDate || "";
     document.getElementById("nextInspectionDate").value = p.nextInspectionDate || "";
     document.getElementById("slaHours").value = p.slaHours || "do 24 hodín";
-    document.getElementById("vatRate").value = p.vatRate ?? "23";
+    document.getElementById("vatRate").value = p.vatRate != null ? p.vatRate : "23";
     document.getElementById("bundleDiscount").value = p.bundleDiscount || 0;
     document.getElementById("rateWorkday").value = p.rateWorkday || 42;
     document.getElementById("rateEmergency").value = p.rateEmergency || 75;
@@ -1868,7 +1750,7 @@
     if (!confirm("Vytvoriť nový čistý protokol a zmluvu?")) return;
     currentRecordId = null;
     document.getElementById("contractStatus").value = "draft";
-    ["cliName","cliIco","cliAddress","siteAddress","cliPerson","cliPhone","protocolCustomNotes","trainedPersons","epsProjectRef","epsBatteryInfo","epsInterlocks"].forEach(id => {
+    ["cliName","cliIco","cliAddress","siteAddress","cliPerson","cliPhone","protocolCustomNotes","trainedPersons","epsProjectRef","epsBatteryInfo","epsInterlocks"].forEach(function(id) {
       document.getElementById(id).value = "";
     });
     clearCanvas("sigClient");
@@ -1881,11 +1763,11 @@
   }
   function formatDateSk(iso) {
     if (!iso) return "....................";
-    const [y, m, d] = iso.split("-");
-    return (y && m && d) ? `${d}.${m}.${y}` : iso;
+    var parts = iso.split("-");
+    return parts.length === 3 ? (parts[2] + "." + parts[1] + "." + parts[0]) : iso;
   }
   function escapeHtml(str) {
-    return String(str ?? "")
+    return String(str == null ? "" : str)
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
