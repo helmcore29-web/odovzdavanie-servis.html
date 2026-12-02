@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="google" content="notranslate" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HelMcore | Odovzdávacie protokoly, EPS & Servisné zmluvy</title>
+  <title>HelMcore | Odovzdávacie protokoly, Kniha EPS & Servisné zmluvy</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -49,16 +49,16 @@
     .brand h1 { margin: 0; font-size: 18px; color: var(--gold); }
     .brand small { color: var(--muted); display: block; font-size: 11px; }
 
-    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 7px; }
     button, .btn {
       background: var(--card-2);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 8px 13px;
+      padding: 8px 12px;
       border-radius: 6px;
       cursor: pointer;
       font-weight: 600;
-      font-size: 13px;
+      font-size: 12.5px;
       transition: 0.15s;
       text-decoration: none;
       display: inline-flex;
@@ -69,6 +69,8 @@
     .btn-gold { background: var(--gold); color: #000; border-color: var(--gold); font-weight: 700; }
     .btn-gold:hover { background: var(--gold-hover); }
     .btn-danger { border-color: #7f1d1d; color: #fca5a5; }
+    .btn-eps { background: #7f1d1d; border-color: #ef4444; color: #fff; font-weight: 700; }
+    .btn-eps:hover { background: #991b1b; }
     .btn-ok { background: #065f46; border-color: var(--ok); color: #fff; }
     .btn-sms { background: #1e3a8a; border-color: #3b82f6; color: #fff; }
 
@@ -148,7 +150,7 @@
       padding: 12px;
       margin-bottom: 14px;
     }
-    .eps-special-box h4 { margin: 0 0 10px 0; color: #fca5a5; font-size: 13.5px; }
+    .eps-special-box h4 { margin: 0 0 10px 0; color: #fca5a5; font-size: 13.5px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; }
 
     .table-wrap { overflow-x: auto; }
     table.app-table { width: 100%; border-collapse: collapse; min-width: 860px; }
@@ -214,9 +216,10 @@
 
     #printArea { display: none; }
 
+    /* ================= TLAČOVÉ ŠTÝLY (A4 PROTOKOL, ZMLUVA, KNIHA A NÁVOD EPS) ================= */
     @media print {
-      @page { size: A4; margin: 11mm 12mm 13mm 12mm; }
-      body { background: #fff !important; color: #000 !important; font-size: 10pt; }
+      @page { size: A4; margin: 10mm 11mm 11mm 11mm; }
+      body { background: #fff !important; color: #000 !important; font-size: 9.8pt; }
       .topbar, .container, #dbModal { display: none !important; }
       #printArea { display: block !important; color: #000; }
 
@@ -229,21 +232,21 @@
         align-items: center;
         background: #111;
         color: #fff;
-        padding: 11px 15px;
+        padding: 10px 14px;
         border-bottom: 4px solid #d4af37;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
-        margin-bottom: 10px;
+        margin-bottom: 9px;
       }
-      .pdf-header h2 { margin: 0; color: #d4af37; font-size: 15pt; letter-spacing: 0.4px; }
-      .pdf-header .doc-meta { text-align: right; font-size: 8.8pt; color: #e5e7eb; }
+      .pdf-header h2 { margin: 0; color: #d4af37; font-size: 14.5pt; letter-spacing: 0.4px; }
+      .pdf-header .doc-meta { text-align: right; font-size: 8.6pt; color: #e5e7eb; }
 
-      .pdf-parties { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 9px; }
+      .pdf-parties { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 8px; }
       .pdf-box {
         border: 1px solid #cbd5e1;
         padding: 7px 10px;
         border-radius: 4px;
-        font-size: 9pt;
+        font-size: 8.9pt;
       }
       .pdf-box h4 {
         margin: 0 0 4px 0;
@@ -259,14 +262,14 @@
         border-left: 4px solid #d4af37;
         padding: 4px 8px;
         font-weight: 700;
-        font-size: 9.5pt;
-        margin: 9px 0 5px 0;
+        font-size: 9.4pt;
+        margin: 8px 0 5px 0;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
       }
 
-      table.pdf-table { width: 100%; border-collapse: collapse; margin-bottom: 7px; font-size: 8.7pt; }
-      table.pdf-table th, table.pdf-table td { border: 1px solid #94a3b8; padding: 4px 6px; text-align: left; }
+      table.pdf-table { width: 100%; border-collapse: collapse; margin-bottom: 7px; font-size: 8.6pt; }
+      table.pdf-table th, table.pdf-table td { border: 1px solid #64748b; padding: 4px 6px; text-align: left; }
       table.pdf-table th {
         background: #1f2937;
         color: #d4af37;
@@ -274,20 +277,20 @@
         print-color-adjust: exact;
       }
 
-      .pdf-clauses { font-size: 8.8pt; line-height: 1.36; text-align: justify; }
+      .pdf-clauses { font-size: 8.7pt; line-height: 1.35; text-align: justify; }
       .pdf-clauses p { margin: 3.5px 0; }
 
       .pdf-signatures {
         display: grid;
         grid-template-columns: 1fr 1fr;
-        gap: 22px;
-        margin-top: 14px;
+        gap: 20px;
+        margin-top: 12px;
         page-break-inside: avoid;
       }
       .pdf-sig-card {
         border: 1px solid #94a3b8;
         padding: 7px 10px;
-        min-height: 130px;
+        min-height: 125px;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
@@ -296,11 +299,64 @@
         display: flex;
         align-items: center;
         justify-content: space-around;
-        min-height: 75px;
+        min-height: 72px;
         gap: 8px;
       }
-      .pdf-sig-images img.sig-img { max-height: 68px; max-width: 140px; object-fit: contain; }
-      .pdf-sig-images img.stamp-img { max-height: 75px; max-width: 150px; object-fit: contain; }
+      .pdf-sig-images img.sig-img { max-height: 64px; max-width: 135px; object-fit: contain; }
+      .pdf-sig-images img.stamp-img { max-height: 72px; max-width: 145px; object-fit: contain; }
+
+      /* ŠPECIÁLNE ŠTÝLY PRE NÁVOD A PREVÁDZKOVÚ KNIHU EPS */
+      .alarm-card {
+        border: 2px solid #dc2626;
+        border-radius: 6px;
+        margin-bottom: 10px;
+        overflow: hidden;
+      }
+      .alarm-card-head {
+        background: #dc2626;
+        color: #fff;
+        font-weight: 800;
+        font-size: 11.5pt;
+        padding: 6px 12px;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .fault-card {
+        border: 2px solid #d97706;
+        border-radius: 6px;
+        margin-bottom: 10px;
+        overflow: hidden;
+      }
+      .fault-card-head {
+        background: #d97706;
+        color: #fff;
+        font-weight: 800;
+        font-size: 11pt;
+        padding: 6px 12px;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .eps-steps { margin: 8px 14px 8px 28px; padding: 0; font-size: 9.5pt; line-height: 1.45; }
+      .eps-steps li { margin-bottom: 4px; }
+      .emergency-strip {
+        display: grid;
+        grid-template-columns: 1fr 1fr 2fr;
+        gap: 8px;
+        margin-top: 10px;
+      }
+      .em-box {
+        border: 2px solid #111;
+        border-radius: 6px;
+        padding: 8px;
+        text-align: center;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .em-box.red { background: #fef2f2; border-color: #dc2626; }
+      .em-box.gold { background: #111; color: #fff; border-color: #d4af37; }
+      .em-num { font-size: 18pt; font-weight: 900; color: #dc2626; line-height: 1.1; }
+      .log-row-daily td { height: 10.5mm; vertical-align: middle; }
+      .log-row-service td { height: 22mm; vertical-align: top; }
     }
 
     .modal-backdrop {
@@ -333,15 +389,16 @@
     <div class="brand">
       <div class="brand-badge">HelMcore</div>
       <div>
-        <h1>Protokoly, EPS & Správa Servisných zmlúv + SMS</h1>
+        <h1>Protokoly, Prevádzková kniha EPS & Servisné zmluvy</h1>
         <small>EPS • HSP • EZS • CCTV • VTO • RACK / ŠKS</small>
       </div>
     </div>
     <div class="actions">
-      <button type="button" class="btn-sms" onclick="openArchiveModal()">📂 Prehľad zmlúv & SMS kontroly</button>
-      <button type="button" class="btn-ok" onclick="saveToSupabase()">💾 Uložiť doklad</button>
+      <button type="button" class="btn-sms" onclick="openArchiveModal()">📂 Zmluvy & SMS</button>
+      <button type="button" class="btn-ok" onclick="saveToSupabase()">💾 Uložiť</button>
       <button type="button" onclick="printMode('protocol')">🖨️ PDF Protokol</button>
-      <button type="button" onclick="printMode('contract')">🖨️ PDF Servisná zmluva</button>
+      <button type="button" onclick="printMode('contract')">🖨️ PDF Zmluva</button>
+      <button type="button" class="btn-eps" onclick="printMode('epsbook')" title="Vytlačí Návod pri poplachu + Prevádzkovú knihu EPS k ústredni">📕 PDF Kniha & Návod EPS</button>
       <button type="button" class="btn-gold" onclick="printMode('both')">🖨️ Tlačiť KOMPLET</button>
     </div>
   </header>
@@ -401,8 +458,8 @@
               <input type="text" id="supTech" value="Konateľ / Technik (§ 23 vyhl. 508/2009 Z. z.)" />
             </div>
             <div>
-              <label>Telefón / Servisná linka</label>
-              <input type="text" id="supPhone" value="" placeholder="Doplň tvoje tel. číslo..." />
+              <label>Telefón / Servisná linka (zobrazí sa aj na návode EPS)</label>
+              <input type="text" id="supPhone" value="" placeholder="napr. +421 9xx xxx xxx" />
             </div>
             <div>
               <label>E-mail / Web</label>
@@ -427,7 +484,7 @@
               <input type="text" id="cliAddress" placeholder="Ulica 1, 040 01 Košice" />
             </div>
             <div>
-              <label>Miesto inštalácie (Adresa objektu)</label>
+              <label>Miesto inštalácie (Názov a adresa objektu)</label>
               <input type="text" id="siteAddress" placeholder="Prevádzková hala Košice..." />
             </div>
             <div>
@@ -449,20 +506,20 @@
         <label class="sys-pill active"><input type="checkbox" value="EZS" checked onchange="onSystemsChange()"> 🛡️ EZS / PSN (Zabezpečovací systém)</label>
         <label class="sys-pill active"><input type="checkbox" value="CCTV" checked onchange="onSystemsChange()"> 📹 CCTV (Kamerový systém)</label>
         <label class="sys-pill"><input type="checkbox" value="VTO" onchange="onSystemsChange()"> 🔔 VTO (Videovrátnik)</label>
-        <label class="sys-pill active"><input type="checkbox" value="RACK" onchange="onSystemsChange()"> 🗄️ RACK / ŠKS (Dátový rozvádzač)</label>
+        <label class="sys-pill active"><input type="checkbox" value="RACK" checked onchange="onSystemsChange()"> 🗄️ RACK / ŠKS (Dátový rozvádzač)</label>
       </div>
     </section>
 
     <div class="tabs">
       <button type="button" class="tab-btn active" onclick="switchTab('tabItems', this)">2. Súpis prvkov a typov</button>
-      <button type="button" class="tab-btn" onclick="switchTab('tabProtocol', this)">3. Protokol + Zákonné parametre EPS</button>
+      <button type="button" class="tab-btn" onclick="switchTab('tabProtocol', this)">3. Protokol + Prevádzková kniha EPS</button>
       <button type="button" class="tab-btn" onclick="switchTab('tabContract', this)">4. Servisná zmluva, Cenník & SMS</button>
       <button type="button" class="tab-btn" onclick="switchTab('tabSign', this)">5. Pečiatka HelMcore & Podpisy</button>
     </div>
 
     <section id="tabItems" class="tab-panel active card">
       <div class="card-title">
-        <span>Súpis nainštalovaných a servisovaných prvkov (pre Protokol aj Servisnú zmluvu)</span>
+        <span>Súpis nainštalovaných a servisovaných prvkov (pre Protokol, Zmluvu aj Knihu EPS)</span>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
           <button type="button" onclick="addQuickTemplate()">⚡ Predvyplniť vzorové prvky podľa systémov</button>
           <button type="button" class="btn-gold" onclick="addDeviceRow()">+ Pridať riadok prvku</button>
@@ -491,36 +548,46 @@
 
     <section id="tabProtocol" class="tab-panel card">
       <div class="card-title">
-        <span>Funkčné skúšky, zákonné náležitosti EPS (vyhl. č. 726/2002 Z. z.) a dokumentácia</span>
+        <span>Funkčné skúšky, parametre EPS a tlač Prevádzkovej knihy + Návodu k ústredni</span>
       </div>
 
       <div id="epsSpecialSection" class="eps-special-box">
-        <h4>🔥 Povinné technické a zákonné údaje pre EPS / HSP (pre kontrolu HaZZ a revíziu)</h4>
+        <h4>
+          <span>🔥 Údaje pre EPS / HSP (propíšu sa do Protokolu aj do Prevádzkovej knihy a Návodu EPS)</span>
+          <span style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn-eps" onclick="printMode('epsbook')">📕 Tlačiť Knihu EPS + Návod (4 listy)</button>
+            <button type="button" onclick="printMode('epslogs')">📄 Tlačiť len prázdne listy denníka (2 listy)</button>
+          </span>
+        </h4>
         <div class="grid g-3">
           <div>
-            <label>Projekt skutočného vyhotovenia (spracoval / č. projektu)</label>
+            <label>Umiestnenie ústredne EPS v objekte</label>
+            <input type="text" id="epsPanelLocation" placeholder="napr. Prízemie – vrátnica / chodba pri vstupe" value="Prízemie – vstupná chodba / technická miestnosť" />
+          </div>
+          <div>
+            <label>Projekt skutočného vyhotovenia (spracoval / č.)</label>
             <input type="text" id="epsProjectRef" placeholder="napr. Ing. Meno, projekt č. 08/2026 zo dňa..." />
           </div>
           <div>
-            <label>Číslo osvedčenia technika EPS / certifikát výrobcu</label>
-            <input type="text" id="epsCertNumber" placeholder="napr. Osvedčenie MV SR / Aritech č. ..." />
+            <label>Číslo osvedčenia technika EPS / certifikát</label>
+            <input type="text" id="epsCertNumber" placeholder="napr. Osvedčenie č. ... / Aritech" />
           </div>
           <div>
-            <label>Prenos na PCO / OPPO / ZDP / KDP</label>
-            <input type="text" id="epsPcoInfo" value="Lokálna signalizácia + notifikácia (bez napojenia na PCO HaZZ)" />
-          </div>
-          <div>
-            <label>Záložné AKU v ústredni (typ, kapacita, dátum inštalácie)</label>
-            <input type="text" id="epsBatteryInfo" placeholder="napr. 2x 12V / 18Ah (inštalácia 12/2026, U = 27,4 V)" />
+            <label>Záložné AKU v ústredni (kapacita, dátum montáže)</label>
+            <input type="text" id="epsBatteryInfo" placeholder="napr. 2x 12V / 18Ah (montáž 12/2026, U = 27,4 V)" />
           </div>
           <div>
             <label>Ovládané požiarne zariadenia (náväznosti z EPS)</label>
-            <input type="text" id="epsInterlocks" placeholder="napr. Odpojenie VZT, spustenie odvetrania únikovej cesty, klapky..." />
+            <input type="text" id="epsInterlocks" placeholder="napr. Odpojenie VZT, odvetranie únikovej cesty..." />
           </div>
           <div>
-            <label>Odovzdané príslušenstvo EPS</label>
-            <input type="text" id="epsAccessories" value="Prevádzková kniha EPS, Požiarne poplachové smernice, kľúč ústredne (2 ks), náhradné sklíčka/tlačidlá" />
+            <label>Prenos na PCO / OPPO & Odovzdané príslušenstvo</label>
+            <input type="text" id="epsPcoInfo" value="Lokálna signalizácia + notifikácia (bez PCO)" />
           </div>
+        </div>
+        <div style="margin-top:10px;">
+          <label>Odovzdané príslušenstvo k ústredni EPS</label>
+          <input type="text" id="epsAccessories" value="Prevádzková kniha EPS, Stručný návod na obsluhu EPS pri poplachu a poruche, kľúč obsluhy ústredne (2 ks)" />
         </div>
       </div>
 
@@ -540,8 +607,8 @@
           <textarea id="defectsText">Dielo je odovzdané bez zjavných vád a nedorobkov, plne funkčné a schopné bezpečnej prevádzky.</textarea>
         </div>
         <div>
-          <label>Zaškolené osoby objednávateľa (mená a podpisová doložka)</label>
-          <textarea id="trainedPersons" placeholder="napr. Ján Novák – správca objektu (zaškolený na obsluhu ústredne, denné kontroly a aplikáciu)"></textarea>
+          <label>Zaškolené osoby obsluhy objednávateľa (zapíšu sa aj do Prevádzkovej knihy EPS)</label>
+          <textarea id="trainedPersons" placeholder="napr. Ján Novák – správca objektu"></textarea>
         </div>
       </div>
     </section>
@@ -650,7 +717,7 @@
       <div class="grid g-3">
         <div style="background: var(--card-2); padding: 12px; border-radius: 8px; border: 1px solid var(--border);">
           <label style="color:var(--gold); font-size:13px;">1. Tvoja pečiatka HelMcore s. r. o.</label>
-          <p style="font-size:12px; color:var(--muted); margin:4px 0 8px;">Nahraj fotku/PNG svojej pečiatky raz – prehliadač si ju zapamätá pre každý Protokol aj Zmluvu.</p>
+          <p style="font-size:12px; color:var(--muted); margin:4px 0 8px;">Nahraj fotku/PNG svojej pečiatky raz – prehliadač si ju zapamätá pre Protokol, Zmluvu aj Prevádzkovú knihu EPS.</p>
           <input type="file" id="stampInput" accept="image/*" onchange="handleStampUpload(event)" style="margin-bottom:8px;" />
           <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
             <img id="stampPreview" class="stamp-preview" alt="Náhľad pečiatky" style="display:none;" />
@@ -696,15 +763,15 @@
       </div>
 
       <details open style="margin-bottom:12px; background:var(--card-2); padding:10px; border-radius:8px; border:1px solid var(--border);">
-        <summary style="cursor:pointer; font-weight:700; color:var(--gold);">⚙️ Nastavenie pripojenia na Supabase (sem vlož URL alebo ID projektu a Anon Key)</summary>
+        <summary style="cursor:pointer; font-weight:700; color:var(--gold);">⚙️ Nastavenie pripojenia na Supabase (URL / ID projektu a Publishable Anon Key)</summary>
         <div class="grid g-2" style="margin-top:10px;">
           <div>
             <label>Supabase Project URL (alebo len ID projektu)</label>
             <input type="text" id="sbUrl" placeholder="https://jjelniisgvhvrpmjwrkvg.supabase.co" />
           </div>
           <div>
-            <label>Supabase Anon / Publishable Key</label>
-            <input type="text" id="sbKey" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI..." />
+            <label>Supabase Publishable / Anon Key (NIE Secret key!)</label>
+            <input type="text" id="sbKey" placeholder="sb_publishable_... alebo eyJhbGci..." />
           </div>
         </div>
         <div style="display:flex; gap:8px; margin-top:10px;">
@@ -744,7 +811,7 @@
         "Meranie a zaťažovacia skúška záložných akumulátorov (hlavný + záložný zdroj)",
         "Overenie všetkých požiarnych náväzností (VZT, klapky, odvetranie, výťahy, dvere, HSP)",
         "Skúška prenosu požiarneho a poruchového signálu (OPPO / PCO / ZDP / notifikácia)",
-        "Zápis o uvedení a funkčnej skúške do Prevádzkovej knihy EPS"
+        "Založenie a zápis o funkčnej skúške do Prevádzkovej knihy EPS + vyvesenie Návodu obsluhy"
       ]
     },
     HSP: {
@@ -875,6 +942,11 @@
     document.getElementById("contractStartDate").value = todayStr;
     document.getElementById("docNumber").value = "OP-" + yyyy + "-" + mm + rand;
     document.getElementById("contractNumber").value = "SZ-" + yyyy + "-" + mm + rand;
+
+    var savedPhone = safeStorageGet("helmcore_sup_phone");
+    if (savedPhone && !document.getElementById("supPhone").value) {
+      document.getElementById("supPhone").value = savedPhone;
+    }
 
     updateNextInspectionDefault();
   }
@@ -1239,18 +1311,34 @@
     }
   }
 
+  // ================= TLAČOVÉ REŽIMY =================
   function printMode(mode) {
     var data = collectAllFormData();
-    if ((mode === "contract" || mode === "both") && data.contractStatus === "declined") {
-      if (!confirm("Tento klient má nastavený stav 'BEZ ZMLUVY – Klient nechce servis'. Naozaj chceš vytlačiť aj návrh Servisnej zmluvy?")) {
-        if (mode === "both") mode = "protocol";
-        else return;
+    if (data.supPhone) safeStorageSet("helmcore_sup_phone", data.supPhone);
+
+    var includeContract = (mode === "contract" || mode === "both");
+    if (includeContract && data.contractStatus === "declined") {
+      if (!confirm("Tento klient má stav 'BEZ ZMLUVY – Klient nechce servis'. Vytlačiť aj napriek tomu návrh Servisnej zmluvy?")) {
+        includeContract = false;
       }
     }
-    var html = "";
-    if (mode === "protocol" || mode === "both") html += buildProtocolHtml(data);
-    if (mode === "contract" || mode === "both") html += buildContractHtml(data);
 
+    var html = "";
+    if (mode === "protocol" || mode === "both") {
+      html += buildProtocolHtml(data);
+    }
+    if (includeContract) {
+      html += buildContractHtml(data);
+    }
+    if (mode === "epsbook") {
+      html += buildEpsBookHtml(data, false);
+    } else if (mode === "epslogs") {
+      html += buildEpsBookHtml(data, true);
+    } else if (mode === "both" && (data.systems.indexOf("EPS") !== -1 || data.systems.indexOf("HSP") !== -1)) {
+      html += buildEpsBookHtml(data, false);
+    }
+
+    if (!html) return;
     document.getElementById("printArea").innerHTML = html;
     setTimeout(function() { window.print(); }, 180);
   }
@@ -1262,7 +1350,7 @@
       escapeHtml(d.supIco) + '<br/>' +
       'Sídlo: ' + escapeHtml(d.supAddress) + '<br/>' +
       'Zastúpený: ' + escapeHtml(d.supTech) + '<br/>' +
-      'Kontakt: ' + escapeHtml(d.supPhone) + (d.supEmail ? ' | ' + escapeHtml(d.supEmail) : '') +
+      'Kontakt: ' + escapeHtml(d.supPhone || '....................') + (d.supEmail ? ' | ' + escapeHtml(d.supEmail) : '') +
       '</div>' +
       '<div class="pdf-box"><h4>' + rightTitle + '</h4>' +
       '<strong>' + escapeHtml(d.cliName || '................................................') + '</strong><br/>' +
@@ -1301,8 +1389,9 @@
       epsPdfBlock =
         '<div class="pdf-section-title">Technické a zákonné parametre EPS / HSP (vyhláška MV SR č. 726/2002 Z. z.)</div>' +
         '<table class="pdf-table"><tbody>' +
-        '<tr><td style="width:32%;"><strong>Projekt skutočného vyhotovenia:</strong></td><td>' + escapeHtml(d.epsProjectRef || 'Podľa odovzdanej dokumentácie skutkového stavu') + '</td><td style="width:25%;"><strong>Osvedčenie technika:</strong></td><td>' + escapeHtml(d.epsCertNumber || 'Podľa oprávnenia zhotoviteľa') + '</td></tr>' +
-        '<tr><td><strong>Záložné napájanie / AKU:</strong></td><td>' + escapeHtml(d.epsBatteryInfo || 'Vyhovuje pre 72h prevádzku + poplach') + '</td><td><strong>Prenos signálu (PCO/OPPO):</strong></td><td>' + escapeHtml(d.epsPcoInfo || '-') + '</td></tr>' +
+        '<tr><td style="width:28%;"><strong>Umiestnenie ústredne:</strong></td><td>' + escapeHtml(d.epsPanelLocation || '-') + '</td><td style="width:24%;"><strong>Osvedčenie technika:</strong></td><td>' + escapeHtml(d.epsCertNumber || 'Podľa oprávnenia zhotoviteľa') + '</td></tr>' +
+        '<tr><td><strong>Projekt skutk. vyhotovenia:</strong></td><td>' + escapeHtml(d.epsProjectRef || 'Podľa odovzdanej dokumentácie') + '</td><td><strong>Prenos signálu (PCO/OPPO):</strong></td><td>' + escapeHtml(d.epsPcoInfo || '-') + '</td></tr>' +
+        '<tr><td><strong>Záložné napájanie / AKU:</strong></td><td colspan="3">' + escapeHtml(d.epsBatteryInfo || 'Vyhovuje pre 72h prevádzku + poplach') + '</td></tr>' +
         '<tr><td><strong>Ovládané požiarne náväznosti:</strong></td><td colspan="3">' + escapeHtml(d.epsInterlocks || 'Bez externých náväzností / podľa projektu') + '</td></tr>' +
         '<tr><td><strong>Odovzdané príslušenstvo EPS:</strong></td><td colspan="3">' + escapeHtml(d.epsAccessories || '') + '</td></tr>' +
         '</tbody></table>';
@@ -1314,14 +1403,14 @@
       if (!cfg) return;
       var doneItems = cfg.items.filter(function(_, idx) { return d.checks[sys + "_" + idx] !== false; });
       if (doneItems.length) {
-        checksHtml += '<div style="margin-bottom:4px;"><strong>' + escapeHtml(cfg.title) + ':</strong><ul style="margin:2px 0 4px 18px; padding:0; font-size:8.5pt;">' +
+        checksHtml += '<div style="margin-bottom:4px;"><strong>' + escapeHtml(cfg.title) + ':</strong><ul style="margin:2px 0 4px 18px; padding:0; font-size:8.4pt;">' +
           doneItems.map(function(li) { return '<li>✓ ' + escapeHtml(li) + '</li>'; }).join("") + '</ul></div>';
       }
     });
 
     var legalNotes = [];
     if (d.systems.indexOf("EPS") !== -1 || d.systems.indexOf("HSP") !== -1) {
-      legalNotes.push("Prevádzkovateľ bol poučený o zákonnej povinnosti zabezpečovať denné, mesačné, štvrťročné a ročné kontroly EPS/HSP v zmysle § 15 vyhlášky MV SR č. 726/2002 Z. z. a riadne viesť Prevádzkovú knihu.");
+      legalNotes.push("Prevádzkovateľ bol poučený o zákonnej povinnosti zabezpečovať denné, mesačné, štvrťročné a ročné kontroly EPS/HSP v zmysle § 15 vyhlášky MV SR č. 726/2002 Z. z. a riadne viesť Prevádzkovú knihu EPS.");
     }
     if (d.systems.indexOf("EZS") !== -1) {
       legalNotes.push("Prevádzkovateľ potvrdzuje prevzatie prístupov k EZS a bol poučený o nutnosti zmeny predvolených užívateľských kódov.");
@@ -1399,6 +1488,177 @@
       '</div>';
   }
 
+  // ================= GENEROVANIE LISTOV K ÚSTREDNI EPS (NÁVOD + PREVÁDZKOVÁ KNIHA) =================
+  function buildEpsBookHtml(d, blankLogsOnly) {
+    var epsDevs = d.devices.filter(function(x) { return x.sys === "EPS" || x.sys === "HSP"; });
+    var centralDev = epsDevs.find(function(x) { return /ústredň|central|panel|aritech/i.test(x.name); });
+    var panelType = centralDev ? centralDev.name : (epsDevs[0] ? epsDevs[0].name : "Ústredňa EPS podľa projektu");
+    var epsSummary = epsDevs.length
+      ? epsDevs.map(function(x) { return x.name + " (" + x.qty + " " + x.unit + ")"; }).join("; ")
+      : "Podľa projektovej dokumentácie skutkového vyhotovenia";
+
+    var stampSmall = (d.includeStamp && d.stampImg) ? '<img src="' + d.stampImg + '" style="max-height:46px; max-width:110px; object-fit:contain; vertical-align:middle;" />' : '';
+    var sigSmall = d.sigTechImg ? '<img src="' + d.sigTechImg + '" style="max-height:40px; max-width:95px; object-fit:contain; vertical-align:middle;" />' : '';
+
+    var page1Instruction =
+      '<div class="pdf-doc">' +
+      '<div class="pdf-header" style="border-bottom-color:#dc2626;">' +
+      '<div><h2 style="color:#fff;">STRUČNÝ NÁVOD NA OBSLUHU ÚSTREDNE EPS</h2>' +
+      '<div style="font-size:9.5pt; color:#d4af37;">Postup obsluhy pri signalizácii POŽIARNEHO POPLACHU a PORUCHY (vyvesiť pri ústredni EPS)</div></div>' +
+      '<div class="doc-meta"><strong>' + escapeHtml(d.supName) + '</strong><br/>Vyhl. MV SR č. 726/2002 Z. z.</div></div>' +
+
+      '<table class="pdf-table" style="margin-bottom:10px;"><tbody>' +
+      '<tr><td style="width:22%;"><strong> chránený objekt:</strong></td><td><strong>' + escapeHtml(d.siteAddress || d.cliAddress || '................................................') + '</strong></td>' +
+      '<td style="width:22%;"><strong>Prevádzkovateľ:</strong></td><td>' + escapeHtml(d.cliName || '....................................') + '</td></tr>' +
+      '<tr><td><strong>Typ ústredne EPS:</strong></td><td>' + escapeHtml(panelType) + '</td>' +
+      '<td><strong>Umiestnenie ústredne:</strong></td><td>' + escapeHtml(d.epsPanelLocation || '....................................') + '</td></tr>' +
+      '</tbody></table>' +
+
+      '<div class="alarm-card">' +
+      '<div class="alarm-card-head">🔥 1. POSTUP PRI SIGNALIZÁCII „POŽIARNY POPLACH“ (ČERVENÁ LED + SIRÉNA)</div>' +
+      '<ol class="eps-steps">' +
+      '<li><strong>Stíšte internú zvukovú signalizáciu (bzučiak)</strong> na ústredni EPS stlačením príslušného tlačidla <em>Stíšiť bzučiak / Potvrdenie</em> (prípadne po otočení kľúča obsluhy).</li>' +
+      '<li><strong>Prečítajte na displeji ústredne presné miesto poplachu</strong> (číslo zóny, slučky, hlásiča a názov miestnosti/úseku).</li>' +
+      '<li><strong>Okamžite fyzicky preverte ohlásený priestor</strong> pri zachovaní vlastnej bezpečnosti (neotvárajte horúce dvere, nevstupujte do silne zadymeného priestoru).</li>' +
+      '<li><strong>AK IDE O SKUTOČNÝ POŽIAR:</strong> Okamžite vyhláste požiarny poplach a evakuáciu osôb podľa <em>Požiarnych poplachových smerníc objektu</em>, privolajte Hasičský a záchranný zbor na čísle <strong>150</strong> (alebo <strong>112</strong>) a ak je to bezpečné, použite ručný hasiaci prístroj.</li>' +
+      '<li><strong>AK IDE O PLANÝ (FALOŠNÝ) POPLACH</strong> (spôsobený prachom, parou, dymom pri prácach a pod.): Stlačte tlačidlo <em>Stíšiť akustiku / sirény</em>, odstráňte príčinu (vyvetrajte priestor), uveďte ústredňu do základného stavu tlačidlom <strong>RESET (Nulovanie)</strong> a udalosť ihneď zapíšte do <strong>Prevádzkovej knihy EPS</strong>.</li>' +
+      '</ol></div>' +
+
+      '<div class="fault-card">' +
+      '<div class="fault-card-head">⚠️ 2. POSTUP PRI SIGNALIZÁCII „PORUCHA“ ALEBO „VYPNUTIE“ (ŽLTÁ LED + PRERUŠOVANÝ TÓN)</div>' +
+      '<ol class="eps-steps">' +
+      '<li><strong>Stíšte bzučiak ústredne</strong> tlačidlom na potvrdenie poruchy. <strong>Ústredňu v poruche svojvoľne nevypínajte zo siete 230 V!</strong></li>' +
+      '<li><strong>Odpíšte z displeja presný popis poruchy</strong> (napr. výpadok siete 230 V, porucha akumulátora, porucha hlásiča č. X) a zapíšte ho spolu s dátumom a časom do <strong>Prevádzkovej knihy EPS</strong>.</li>' +
+      '<li>Zabezpečte zvýšený požiarny dozor v dotknutom priestore, ktorý je v dôsledku poruchy alebo vypnutia bez automatickej ochrany EPS.</li>' +
+      '<li><strong>Bezodkladne nahláste poruchu zmluvnej servisnej organizácii HelMcore s. r. o.</strong> na nižšie uvedený kontakt.</li>' +
+      '</ol></div>' +
+
+      '<div class="pdf-box" style="margin-bottom:10px;">' +
+      '<h4>3. Zásady obsluhy a dennej kontroly EPS</h4>' +
+      '• V základnom prevádzkovom stave svieti na ústredni iba zelená kontrolka <strong>PREVÁDZKA / NAPÁJANIE</strong> a displej nehlási žiadny poplach ani poruchu.<br/>' +
+      '• Poverená obsluha je povinná <strong>1x denne</strong> vizuálne skontrolovať stav ústredne a výsledok (príp. každú udalosť) zapísať do Prevádzkovej knihy EPS.<br/>' +
+      '• Zásahy do zapojenia, výmenu hlásičov a akumulátorov smie vykonávať výhradne oprávnený servisný technik.' +
+      '</div>' +
+
+      '<div class="emergency-strip">' +
+      '<div class="em-box red"><div style="font-size:8.5pt;font-weight:700;">HASIČI / POŽIAR</div><div class="em-num">150</div></div>' +
+      '<div class="em-box red"><div style="font-size:8.5pt;font-weight:700;">TIESŇOVÁ LINKA</div><div class="em-num">112</div></div>' +
+      '<div class="em-box gold"><div style="font-size:8.5pt;color:#d4af37;font-weight:700;">ODBORNÝ SERVIS A NAHLASOVANIE PORÚCH EPS</div>' +
+      '<div style="font-size:12pt;font-weight:800;margin-top:2px;">' + escapeHtml(d.supName) + ' — ' + escapeHtml(d.supPhone || 'doplniť tel.') + '</div>' +
+      '<div style="font-size:8.5pt;color:#d1d5db;">' + escapeHtml(d.supAddress) + ' | ' + escapeHtml(d.supEmail) + '</div></div>' +
+      '</div>' +
+      '</div>';
+
+    var trainedRow = d.trainedPersons
+      ? '<tr><td>1.</td><td>' + escapeHtml(d.trainedPersons) + '</td><td>' + formatDateSk(d.handoverDate) + '</td><td>' + escapeHtml(d.supTech) + '</td><td></td></tr>'
+      : '<tr><td style="height:7mm;">1.</td><td></td><td></td><td></td><td></td></tr>';
+
+    var page2Cover =
+      '<div class="pdf-doc">' +
+      '<div class="pdf-header">' +
+      '<div><h2>PREVÁDZKOVÁ KNIHA ZARIADENIA EPS</h2>' +
+      '<div style="font-size:9pt; color:#d4af37;">vedená v zmysle vyhlášky MV SR č. 726/2002 Z. z. o vlastnostiach a podmienkach prevádzkovania EPS</div></div>' +
+      '<div class="doc-meta"><strong>Založená dňa: ' + formatDateSk(d.handoverDate) + '</strong><br/>Ref. protokol: ' + escapeHtml(d.docNumber) + '</div></div>' +
+
+      '<div class="pdf-section-title">1. Identifikačné údaje chráneného objektu a prevádzkovateľa</div>' +
+      '<table class="pdf-table"><tbody>' +
+      '<tr><td style="width:28%;"><strong>Názov a adresa objektu:</strong></td><td colspan="3"><strong>' + escapeHtml(d.siteAddress || '........................................................................') + '</strong></td></tr>' +
+      '<tr><td><strong>Prevádzkovateľ (Objednávateľ):</strong></td><td>' + escapeHtml(d.cliName || '........................................') + '</td><td style="width:18%;"><strong>IČO:</strong></td><td>' + escapeHtml(d.cliIco || '........................') + '</td></tr>' +
+      '<tr><td><strong>Zodpovedná osoba / Kontakt:</strong></td><td>' + escapeHtml(d.cliPerson || '........................................') + '</td><td><strong>Telefón:</strong></td><td>' + escapeHtml(d.cliPhone || '........................') + '</td></tr>' +
+      '</tbody></table>' +
+
+      '<div class="pdf-section-title">2. Technická evidencia systému EPS a servisnej organizácie</div>' +
+      '<table class="pdf-table"><tbody>' +
+      '<tr><td style="width:28%;"><strong>Typ ústredne a rozsah EPS:</strong></td><td colspan="3">' + escapeHtml(epsSummary) + '</td></tr>' +
+      '<tr><td><strong>Umiestnenie ústredne EPS:</strong></td><td>' + escapeHtml(d.epsPanelLocation || '-') + '</td><td style="width:22%;"><strong>Dátum spustenia:</strong></td><td>' + formatDateSk(d.handoverDate) + '</td></tr>' +
+      '<tr><td><strong>Projekt skutk. vyhotovenia:</strong></td><td>' + escapeHtml(d.epsProjectRef || 'Uložený pri dokumentácii EPS') + '</td><td><strong>Prenos signálu:</strong></td><td>' + escapeHtml(d.epsPcoInfo || '-') + '</td></tr>' +
+      '<tr><td><strong>Záložné akumulátory (AKU):</strong></td><td colspan="3">' + escapeHtml(d.epsBatteryInfo || 'Podľa východiskového protokolu (odporúčaná výmena každé 4 roky)') + '</td></tr>' +
+      '<tr><td><strong>Ovládané náväznosti z EPS:</strong></td><td colspan="3">' + escapeHtml(d.epsInterlocks || 'Bez externých náväzností / podľa projektu') + '</td></tr>' +
+      '<tr><td><strong>Zhotoviteľ / Servisná firma:</strong></td><td colspan="3"><strong>' + escapeHtml(d.supName) + '</strong>, ' + escapeHtml(d.supAddress) + ' (' + escapeHtml(d.supIco) + ') — Tel.: <strong>' + escapeHtml(d.supPhone || '....................') + '</strong></td></tr>' +
+      '</tbody></table>' +
+
+      '<div class="pdf-section-title">3. Prehľad povinných pravidelných kontrol EPS (§ 15 vyhl. MV SR č. 726/2002 Z. z.)</div>' +
+      '<table class="pdf-table"><thead><tr><th style="width:115px;">Druh kontroly</th><th style="width:115px;">Lehota</th><th>Stručný rozsah kontroly</th><th style="width:140px;">Vykonáva</th></tr></thead><tbody>' +
+      '<tr><td><strong>Denná kontrola</strong></td><td>1x za 24 hodín</td><td>Vizuálna kontrola základného bezporuchového stavu ústredne EPS a signalizácie napájania.</td><td>Zaškolená obsluha objektu</td></tr>' +
+      '<tr><td><strong>Mesačná kontrola</strong></td><td>1x mesačne</td><td>Kontrola akustickej/optickej signalizácie, neporušenosti plomb a voľného prístupu k tlačidlovým hlásičom.</td><td>Poverená osoba prevádzkovateľa</td></tr>' +
+      '<tr><td><strong>Štvrťročná kontrola</strong></td><td>1x za 3 mesiace</td><td>Odborná kontrola ústredne, slučiek, zdrojov/AKU, prenosových ciest a záznamov v knihe EPS.</td><td>Oprávnený servis (HelMcore)</td></tr>' +
+      '<tr><td><strong>Ročná kontrola</strong></td><td>1x za 12 mesiacov</td><td>Komplexná funkčná skúška všetkých hlásičov zadymením/aktiváciou, skúška AKU a požiarnych náväzností.</td><td>Oprávnený servis (HelMcore)</td></tr>' +
+      '</tbody></table>' +
+
+      '<div class="pdf-section-title">4. Záznam o zaškolení osôb poverených obsluhou ústredne EPS</div>' +
+      '<table class="pdf-table"><thead><tr><th style="width:26px;">#</th><th>Meno, priezvisko a funkcia zaškolenej osoby</th><th style="width:78px;">Dátum</th><th style="width:155px;">Školiteľ</th><th style="width:120px;">Podpis zaškoleného</th></tr></thead><tbody>' +
+      trainedRow +
+      '<tr><td style="height:7mm;">2.</td><td></td><td></td><td></td><td></td></tr>' +
+      '<tr><td style="height:7mm;">3.</td><td></td><td></td><td></td><td></td></tr>' +
+      '<tr><td style="height:7mm;">4.</td><td></td><td></td><td></td><td></td></tr>' +
+      '</tbody></table>' +
+
+      '<div class="pdf-box" style="display:flex; justify-content:space-between; align-items:center; margin-top:6px;">' +
+      '<div style="font-size:8.5pt;"><strong>Prevádzková kniha musí byť trvalo uložená pri ústredni EPS!</strong><br/>Založil: ' + escapeHtml(d.supTech) + (d.epsCertNumber ? ' (' + escapeHtml(d.epsCertNumber) + ')' : '') + '</div>' +
+      '<div style="display:flex; align-items:center; gap:10px;">' + stampSmall + sigSmall + '</div>' +
+      '</div>' +
+      '</div>';
+
+    var dailyRows = "";
+    for (var i = 0; i < 18; i++) {
+      dailyRows += '<tr class="log-row-daily"><td></td><td></td><td></td><td></td></tr>';
+    }
+
+    var page3DailyLogs =
+      '<div class="pdf-doc">' +
+      '<div class="pdf-header" style="padding:8px 14px;">' +
+      '<div><h2 style="font-size:13pt;">PREVÁDZKOVÝ DENNÍK OBSLUHY EPS (Kontroly, Poplachy, Poruchy)</h2></div>' +
+      '<div class="doc-meta">Objekt: ' + escapeHtml(d.siteAddress || '..............................') + '</div></div>' +
+      '<div style="font-size:8.3pt; margin-bottom:5px;">Do tabuľky zapisuje obsluha objektu: <strong>denné a mesačné kontroly</strong>, každý <strong>požiarny poplach</strong> (vrátane planého + jeho príčinu), každú <strong>poruchu</strong> a <strong>vypnutie/zapnutie</strong> zóny.</div>' +
+      '<table class="pdf-table">' +
+      '<thead><tr>' +
+      '<th style="width:92px;">Dátum a čas</th>' +
+      '<th style="width:125px;">Druh záznamu<br/><span style="font-weight:400;color:#e5e7eb;">(Kontrola / Poplach / Porucha)</span></th>' +
+      '<th>Zistený stav / Číslo zóny – príčina udalosti a prijaté opatrenie</th>' +
+      '<th style="width:120px;">Meno a podpis obsluhy</th>' +
+      '</tr></thead>' +
+      '<tbody>' + dailyRows + '</tbody></table>' +
+      '<div style="font-size:8pt; color:#475569; text-align:right;">HelMcore s. r. o. — Servisná linka: ' + escapeHtml(d.supPhone || '....................') + ' | Tento evidenčný list je možné po zaplnení opakovane vytlačiť a vložiť do knihy.</div>' +
+      '</div>';
+
+    var firstServiceRow = !blankLogsOnly
+      ? '<tr class="log-row-service">' +
+        '<td><strong>' + formatDateSk(d.handoverDate) + '</strong></td>' +
+        '<td><strong>Uvedenie do prevádzky / Východisková funkčná skúška</strong></td>' +
+        '<td>Komplexná funkčná skúška systému EPS pri odovzdaní diela (viď protokol č. <strong>' + escapeHtml(d.docNumber) + '</strong>). Systém je bez závad a schopný prevádzky.<br/><strong>Najbližšia odborná kontrola: ' + formatDateSk(d.nextInspectionDate) + '</strong></td>' +
+        '<td style="text-align:center;">' + stampSmall + ' ' + sigSmall + '<div style="font-size:7.5pt;">' + escapeHtml(d.supName) + '</div></td>' +
+        '</tr>'
+      : '<tr class="log-row-service"><td></td><td></td><td></td><td></td></tr>';
+
+    var extraServiceRows = "";
+    for (var j = 0; j < 8; j++) {
+      extraServiceRows += '<tr class="log-row-service"><td></td><td></td><td></td><td></td></tr>';
+    }
+
+    var page4ServiceLogs =
+      '<div class="pdf-doc">' +
+      '<div class="pdf-header" style="padding:8px 14px;">' +
+      '<div><h2 style="font-size:13pt;">ZÁZNAMY O ODBORNÝCH KONTROLÁCH (Štvrťročné / Ročné) A SERVISE EPS</h2></div>' +
+      '<div class="doc-meta">Objekt: ' + escapeHtml(d.siteAddress || '..............................') + '</div></div>' +
+      '<div style="font-size:8.3pt; margin-bottom:5px;">Túto časť vypĺňa a potvrdzuje pečiatkou výhradne <strong>oprávnený servisný technik EPS</strong> pri štvrťročnej kontrole, ročnej funkčnej skúške, oprave poruchy alebo výmene AKU.</div>' +
+      '<table class="pdf-table">' +
+      '<thead><tr>' +
+      '<th style="width:76px;">Dátum</th>' +
+      '<th style="width:130px;">Druh odborného úkonu<br/><span style="font-weight:400;color:#e5e7eb;">(Štvrťročná / Ročná / Servis)</span></th>' +
+      '<th>Zistený stav zariadenia EPS, vykonané práce, meranie AKU a termín ďalšej kontroly</th>' +
+      '<th style="width:148px;">Technik, pečiatka a podpis</th>' +
+      '</tr></thead>' +
+      '<tbody>' + firstServiceRow + extraServiceRows + '</tbody></table>' +
+      '<div style="font-size:8pt; color:#475569; text-align:right;">Zmluvný a odborný servis: HelMcore s. r. o., Sokolovská 178/10, Košice | IČO: 57 475 393 | ' + escapeHtml(d.supEmail) + '</div>' +
+      '</div>';
+
+    if (blankLogsOnly) {
+      return page3DailyLogs + page4ServiceLogs;
+    }
+    return page1Instruction + page2Cover + page3DailyLogs + page4ServiceLogs;
+  }
+
+  // ================= ZBER DÁT A ARCHÍV SUPABASE =================
   function collectAllFormData() {
     var checks = {};
     document.querySelectorAll("#dynamicChecklists input[type='checkbox']").forEach(function(cb) {
@@ -1429,7 +1689,7 @@
       supIco: document.getElementById("supIco").value,
       supAddress: document.getElementById("supAddress").value,
       supTech: document.getElementById("supTech").value,
-      supPhone: document.getElementById("supPhone").value,
+      supPhone: document.getElementById("supPhone").value.trim(),
       supEmail: document.getElementById("supEmail").value,
       cliName: document.getElementById("cliName").value.trim(),
       cliIco: document.getElementById("cliIco").value.trim(),
@@ -1439,6 +1699,7 @@
       cliPhone: document.getElementById("cliPhone").value.trim(),
       systems: getSelectedSystems(),
       devices: getDevicesFromUI(),
+      epsPanelLocation: document.getElementById("epsPanelLocation").value,
       epsProjectRef: document.getElementById("epsProjectRef").value,
       epsCertNumber: document.getElementById("epsCertNumber").value,
       epsPcoInfo: document.getElementById("epsPcoInfo").value,
@@ -1488,6 +1749,10 @@
   function saveSupabaseConfig() {
     var cleanUrl = normalizeSupabaseUrl(document.getElementById("sbUrl").value);
     var cleanKey = document.getElementById("sbKey").value.trim();
+    if (/^sb_secret_/i.test(cleanKey)) {
+      alert("Pozor! Zadávaš Secret key. Použi prosím Publishable / Anon key zo Supabase.");
+      return;
+    }
     document.getElementById("sbUrl").value = cleanUrl;
     safeStorageSet("helmcore_sb_url", cleanUrl);
     safeStorageSet("helmcore_sb_key", cleanKey);
@@ -1498,6 +1763,8 @@
 
   async function saveToSupabase() {
     var payload = collectAllFormData();
+    if (payload.supPhone) safeStorageSet("helmcore_sup_phone", payload.supPhone);
+
     if (!payload.cliName || !payload.siteAddress) {
       alert("Vyplň aspoň Objednávateľa a Miesto inštalácie.");
       return;
@@ -1510,7 +1777,7 @@
     safeStorageSet("helmcore_local_docs", JSON.stringify(localDocs.slice(0, 80)));
 
     if (!supabaseClient) {
-      alert("Doklad sa uložil v prehliadači! Pre odoslanie do Supabase klikni hore na 'Prehľad zmlúv & SMS kontroly' a vlož tam Supabase URL a Anon Key.");
+      alert("Doklad sa uložil v prehliadači! Pre odoslanie do Supabase klikni hore na 'Zmluvy & SMS' a vlož URL a Publishable Key.");
       return;
     }
 
@@ -1707,7 +1974,9 @@
     document.getElementById("siteAddress").value = p.siteAddress || "";
     document.getElementById("cliPerson").value = p.cliPerson || "";
     document.getElementById("cliPhone").value = p.cliPhone || "";
+    if (p.supPhone) document.getElementById("supPhone").value = p.supPhone;
 
+    document.getElementById("epsPanelLocation").value = p.epsPanelLocation || "";
     document.getElementById("epsProjectRef").value = p.epsProjectRef || "";
     document.getElementById("epsCertNumber").value = p.epsCertNumber || "";
     document.getElementById("epsPcoInfo").value = p.epsPcoInfo || "";
