@@ -3030,18 +3030,37 @@
 
   <button type="button" id="hmLogoutFab" title="Odhlásiť sa z interného systému">🔒 Odhlásiť</button>
 
-  <script>
+ <script>
     (function initHelMcoreAuthShield() {
-      var htmlSource = document.documentElement.innerHTML;
-      var urlMatch = htmlSource.match(/https:\/\/[a-z0-9-]+\.supabase\.co/i);
-      var keyMatch = htmlSource.match(/sb_publishable_[A-Za-z0-9_-]+|eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/);
+      // Priame napojenie na hlavný projekt helmcore-erp (jjelniisgvhvrpmjwrkvg)
+      var MAIN_URL = "https://jjelniisgvhvrpmjwrkvg.supabase.co";
+      var MAIN_KEY = "sb_publishable_0icBVPmygHxCt7MZLvZMWQ_vxXLVtxT"; // <-- AK CHCEŠ MAŤ ISTOTU NA 100 %, VLOŽ SEM DO ÚVODZOVIEK SVOJ VEREJNÝ ANON / PUBLISHABLE KĽÚČ
 
-      if (!urlMatch || !keyMatch || !window.supabase) return;
+      // Ak necháš MAIN_KEY hore prázdny, skript si ho vytiahne z kódu stránky alebo z pamäte prehliadača:
+      if (!MAIN_KEY) {
+        var htmlSource = document.documentElement.innerHTML;
+        var keyMatch = htmlSource.match(/sb_publishable_[A-Za-z0-9_-]+|eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/);
+        if (keyMatch) MAIN_KEY = keyMatch[0];
+      }
+      if (!MAIN_KEY) {
+        for (var i = 0; i < localStorage.length; i++) {
+          var v = localStorage.getItem(localStorage.key(i)) || "";
+          var m = v.match(/sb_publishable_[A-Za-z0-9_-]+|eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/);
+          if (m) { MAIN_KEY = m[0]; break; }
+        }
+      }
 
-      var authClient = window.supabase.createClient(urlMatch[0], keyMatch[0]);
       var gate = document.getElementById("hmAuthGate");
       var logoutBtn = document.getElementById("hmLogoutFab");
       var errBox = document.getElementById("hmAuthErr");
+
+      if (!MAIN_KEY || !window.supabase) {
+        errBox.textContent = "⚠️ V kóde protokolov sa nenašiel Supabase kľúč – vlož ho do premennej MAIN_KEY.";
+        errBox.style.display = "block";
+        return;
+      }
+
+      var authClient = window.supabase.createClient(MAIN_URL, MAIN_KEY);
 
       authClient.auth.getSession().then(function(res) {
         if (res.data && res.data.session) {
@@ -3062,11 +3081,11 @@
         var login = await authClient.auth.signInWithPassword({ email: email, password: password });
         if (login.error) {
           btn.textContent = "Prihlásiť sa";
-          errBox.textContent = "❌ Nesprávny e-mail alebo heslo.";
+          // Vypíše presný dôvod priamo zo Supabase, keby bol preklep alebo zlý kľúč
+          errBox.textContent = "❌ Chyba: " + login.error.message;
           errBox.style.display = "block";
           return;
         }
-        // Po prihlásení obnovíme stránku, aby si aplikácia načítala zamknuté dáta už s tokenom
         window.location.reload();
       });
 
@@ -3078,4 +3097,3 @@
   </script>
 </body>
 </html>
-
