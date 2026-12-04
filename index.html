@@ -2933,94 +2933,42 @@
     }).join("");
   };
 </script>
-<!-- HELMCORE INTERNÝ ZÁMOK (SUPABASE AUTH) -->
+<!-- HELMCORE INTERNÝ ZÁMOK (S AUTOMATICKÝM VYČISTENÍM OFFLINE PAMÄTE) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     #hmAuthGate {
-      position: fixed;
-      inset: 0;
-      z-index: 999999;
+      position: fixed; inset: 0; z-index: 999999;
       background: radial-gradient(circle at center, #111622 0%, #06080d 100%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
+      display: flex; align-items: center; justify-content: center; padding: 20px;
       font-family: system-ui, -apple-system, sans-serif;
     }
     .hm-auth-card {
-      width: 100%;
-      max-width: 390px;
-      background: #0d111a;
-      border: 1.5px solid #d4af37;
-      border-radius: 14px;
-      padding: 28px 24px;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.9);
-      color: #f3f4f6;
-      text-align: center;
+      width: 100%; max-width: 390px; background: #0d111a;
+      border: 1.5px solid #d4af37; border-radius: 14px; padding: 28px 24px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.9); color: #f3f4f6; text-align: center;
     }
-    .hm-auth-card h2 {
-      margin: 0 0 6px;
-      color: #d4af37;
-      font-size: 20px;
-      letter-spacing: 0.5px;
-    }
-    .hm-auth-card p {
-      margin: 0 0 20px;
-      font-size: 13px;
-      color: #9ca3af;
-    }
+    .hm-auth-card h2 { margin: 0 0 6px; color: #d4af37; font-size: 20px; }
+    .hm-auth-card p { margin: 0 0 20px; font-size: 13px; color: #9ca3af; }
     .hm-auth-input {
-      width: 100%;
-      box-sizing: border-box;
-      margin-bottom: 12px;
-      padding: 11px 13px;
-      border-radius: 8px;
-      border: 1px solid #2e3748;
-      background: #07090e;
-      color: #fff;
-      font-size: 14px;
-    }
-    .hm-auth-input:focus {
-      outline: none;
-      border-color: #d4af37;
+      width: 100%; box-sizing: border-box; margin-bottom: 12px; padding: 11px 13px;
+      border-radius: 8px; border: 1px solid #2e3748; background: #07090e; color: #fff; font-size: 14px;
     }
     .hm-auth-btn {
-      width: 100%;
-      padding: 12px;
-      border: none;
-      border-radius: 8px;
-      background: #d4af37;
-      color: #000;
-      font-weight: 800;
-      font-size: 14px;
-      cursor: pointer;
+      width: 100%; padding: 12px; border: none; border-radius: 8px;
+      background: #d4af37; color: #000; font-weight: 800; font-size: 14px; cursor: pointer;
     }
-    .hm-auth-err {
-      margin-top: 12px;
-      font-size: 12.5px;
-      color: #f87171;
-      display: none;
-    }
+    .hm-auth-err { margin-top: 12px; font-size: 12.5px; color: #f87171; word-break: break-word; }
     #hmLogoutFab {
-      position: fixed;
-      bottom: 12px;
-      left: 12px;
-      z-index: 99990;
-      background: rgba(13, 17, 26, 0.9);
-      color: #9ca3af;
-      border: 1px solid rgba(212, 175, 55, 0.4);
-      border-radius: 6px;
-      padding: 5px 10px;
-      font-size: 11px;
-      cursor: pointer;
-      display: none;
+      position: fixed; bottom: 12px; left: 12px; z-index: 99990;
+      background: rgba(13,17,26,0.9); color: #9ca3af; border: 1px solid rgba(212,175,55,0.4);
+      border-radius: 6px; padding: 5px 10px; font-size: 11px; cursor: pointer; display: none;
     }
-    #hmLogoutFab:hover { color: #fff; border-color: #d4af37; }
   </style>
 
   <div id="hmAuthGate">
     <form class="hm-auth-card" id="hmAuthForm">
       <h2>🔐 HelMcore s. r. o.</h2>
-      <p>Interný firemný systém • Prihlásenie</p>
+      <p>Protokoly & Servis • Prihlásenie</p>
       <input type="email" id="hmAuthEmail" class="hm-auth-input" placeholder="Firemný e-mail" required autocomplete="username" />
       <input type="password" id="hmAuthPass" class="hm-auth-input" placeholder="Heslo" required autocomplete="current-password" />
       <button type="submit" class="hm-auth-btn" id="hmAuthSubmit">Prihlásiť sa</button>
@@ -3028,65 +2976,69 @@
     </form>
   </div>
 
-  <button type="button" id="hmLogoutFab" title="Odhlásiť sa z interného systému">🔒 Odhlásiť</button>
+  <button type="button" id="hmLogoutFab">🔒 Odhlásiť</button>
 
- <script>
-    (function initHelMcoreAuthShield() {
-      // Priame napojenie na hlavný projekt helmcore-erp (jjelniisgvhvrpmjwrkvg)
-      var MAIN_URL = "https://jjelniisgvhvrpmjwrkvg.supabase.co";
-      var MAIN_KEY = "sb_publishable_0icBVPmygHxCt7MZLvZMWQ_vxXLVtxT"; // <-- AK CHCEŠ MAŤ ISTOTU NA 100 %, VLOŽ SEM DO ÚVODZOVIEK SVOJ VEREJNÝ ANON / PUBLISHABLE KĽÚČ
-
-      // Ak necháš MAIN_KEY hore prázdny, skript si ho vytiahne z kódu stránky alebo z pamäte prehliadača:
-      if (!MAIN_KEY) {
-        var htmlSource = document.documentElement.innerHTML;
-        var keyMatch = htmlSource.match(/sb_publishable_[A-Za-z0-9_-]+|eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/);
-        if (keyMatch) MAIN_KEY = keyMatch[0];
+  <script>
+    (async function() {
+      // 1. Automatické vypnutie starého Service Workera (sw.js) a vymazanie starej cache
+      if ('serviceWorker' in navigator) {
+        var regs = await navigator.serviceWorker.getRegistrations();
+        for (var r of regs) { await r.unregister(); }
       }
+      if (window.caches) {
+        var keys = await caches.keys();
+        for (var k of keys) { await caches.delete(k); }
+      }
+
+      // 2. Presná adresa projektu (bez /rest/v1/ a s jedným 'i')
+      var MAIN_URL = "https://jjelnisgvhvrpmjwrkvg.supabase.co";
+      var MAIN_KEY = "sb_publishable_0icBVPmygHxCt7MZLvZMWQ_vxXLVtxT0"; // <-- SEM VLOŽ SVOJ FUNKČNÝ KĽÚČ Z HelMcore-web!
+
       if (!MAIN_KEY) {
-        for (var i = 0; i < localStorage.length; i++) {
-          var v = localStorage.getItem(localStorage.key(i)) || "";
-          var m = v.match(/sb_publishable_[A-Za-z0-9_-]+|eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/);
-          if (m) { MAIN_KEY = m[0]; break; }
-        }
+        var m = document.documentElement.innerHTML.match(/sb_publishable_[A-Za-z0-9_-]+|eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/);
+        if (m) MAIN_KEY = m[0];
       }
 
       var gate = document.getElementById("hmAuthGate");
       var logoutBtn = document.getElementById("hmLogoutFab");
       var errBox = document.getElementById("hmAuthErr");
 
-      if (!MAIN_KEY || !window.supabase) {
-        errBox.textContent = "⚠️ V kóde protokolov sa nenašiel Supabase kľúč – vlož ho do premennej MAIN_KEY.";
-        errBox.style.display = "block";
+      if (!window.supabase || !MAIN_KEY) {
+        errBox.textContent = "⚠️ Chýba kľúč v premennej MAIN_KEY.";
         return;
       }
 
-      var authClient = window.supabase.createClient(MAIN_URL, MAIN_KEY);
+      // Očistenie URL, keby tam omylom ostalo lomítko alebo /rest/v1
+      var cleanUrl = MAIN_URL.trim().replace(/\/rest\/v1\/?$/i, "").replace(/\/+$/, "");
+      var authClient = window.supabase.createClient(cleanUrl, MAIN_KEY.trim());
 
-      authClient.auth.getSession().then(function(res) {
-        if (res.data && res.data.session) {
-          gate.style.display = "none";
-          logoutBtn.style.display = "block";
-        }
-      });
+      var sess = await authClient.auth.getSession();
+      if (sess.data && sess.data.session) {
+        gate.style.display = "none";
+        logoutBtn.style.display = "block";
+      }
 
       document.getElementById("hmAuthForm").addEventListener("submit", async function(e) {
         e.preventDefault();
-        errBox.style.display = "none";
+        errBox.textContent = "";
         var btn = document.getElementById("hmAuthSubmit");
         btn.textContent = "Overujem...";
 
         var email = document.getElementById("hmAuthEmail").value.trim();
         var password = document.getElementById("hmAuthPass").value;
 
-        var login = await authClient.auth.signInWithPassword({ email: email, password: password });
-        if (login.error) {
+        try {
+          var login = await authClient.auth.signInWithPassword({ email: email, password: password });
+          if (login.error) {
+            btn.textContent = "Prihlásiť sa";
+            errBox.textContent = "❌ " + login.error.message;
+            return;
+          }
+          window.location.reload();
+        } catch (err) {
           btn.textContent = "Prihlásiť sa";
-          // Vypíše presný dôvod priamo zo Supabase, keby bol preklep alebo zlý kľúč
-          errBox.textContent = "❌ Chyba: " + login.error.message;
-          errBox.style.display = "block";
-          return;
+          errBox.textContent = "⚠️ Chyba siete (" + cleanUrl + "): " + err.message;
         }
-        window.location.reload();
       });
 
       logoutBtn.addEventListener("click", async function() {
