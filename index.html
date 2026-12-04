@@ -2933,6 +2933,149 @@
     }).join("");
   };
 </script>
+<!-- HELMCORE INTERNÝ ZÁMOK (SUPABASE AUTH) -->
+  <style>
+    #hmAuthGate {
+      position: fixed;
+      inset: 0;
+      z-index: 999999;
+      background: radial-gradient(circle at center, #111622 0%, #06080d 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    .hm-auth-card {
+      width: 100%;
+      max-width: 390px;
+      background: #0d111a;
+      border: 1.5px solid #d4af37;
+      border-radius: 14px;
+      padding: 28px 24px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.9);
+      color: #f3f4f6;
+      text-align: center;
+    }
+    .hm-auth-card h2 {
+      margin: 0 0 6px;
+      color: #d4af37;
+      font-size: 20px;
+      letter-spacing: 0.5px;
+    }
+    .hm-auth-card p {
+      margin: 0 0 20px;
+      font-size: 13px;
+      color: #9ca3af;
+    }
+    .hm-auth-input {
+      width: 100%;
+      box-sizing: border-box;
+      margin-bottom: 12px;
+      padding: 11px 13px;
+      border-radius: 8px;
+      border: 1px solid #2e3748;
+      background: #07090e;
+      color: #fff;
+      font-size: 14px;
+    }
+    .hm-auth-input:focus {
+      outline: none;
+      border-color: #d4af37;
+    }
+    .hm-auth-btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      background: #d4af37;
+      color: #000;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .hm-auth-err {
+      margin-top: 12px;
+      font-size: 12.5px;
+      color: #f87171;
+      display: none;
+    }
+    #hmLogoutFab {
+      position: fixed;
+      bottom: 12px;
+      left: 12px;
+      z-index: 99990;
+      background: rgba(13, 17, 26, 0.9);
+      color: #9ca3af;
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 11px;
+      cursor: pointer;
+      display: none;
+    }
+    #hmLogoutFab:hover { color: #fff; border-color: #d4af37; }
+  </style>
+
+  <div id="hmAuthGate">
+    <form class="hm-auth-card" id="hmAuthForm">
+      <h2>🔐 HelMcore s. r. o.</h2>
+      <p>Interný firemný systém • Prihlásenie</p>
+      <input type="email" id="hmAuthEmail" class="hm-auth-input" placeholder="Firemný e-mail" required autocomplete="username" />
+      <input type="password" id="hmAuthPass" class="hm-auth-input" placeholder="Heslo" required autocomplete="current-password" />
+      <button type="submit" class="hm-auth-btn" id="hmAuthSubmit">Prihlásiť sa</button>
+      <div class="hm-auth-err" id="hmAuthErr"></div>
+    </form>
+  </div>
+
+  <button type="button" id="hmLogoutFab" title="Odhlásiť sa z interného systému">🔒 Odhlásiť</button>
+
+  <script>
+    (function initHelMcoreAuthShield() {
+      var htmlSource = document.documentElement.innerHTML;
+      var urlMatch = htmlSource.match(/https:\/\/[a-z0-9-]+\.supabase\.co/i);
+      var keyMatch = htmlSource.match(/sb_publishable_[A-Za-z0-9_-]+|eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/);
+
+      if (!urlMatch || !keyMatch || !window.supabase) return;
+
+      var authClient = window.supabase.createClient(urlMatch[0], keyMatch[0]);
+      var gate = document.getElementById("hmAuthGate");
+      var logoutBtn = document.getElementById("hmLogoutFab");
+      var errBox = document.getElementById("hmAuthErr");
+
+      authClient.auth.getSession().then(function(res) {
+        if (res.data && res.data.session) {
+          gate.style.display = "none";
+          logoutBtn.style.display = "block";
+        }
+      });
+
+      document.getElementById("hmAuthForm").addEventListener("submit", async function(e) {
+        e.preventDefault();
+        errBox.style.display = "none";
+        var btn = document.getElementById("hmAuthSubmit");
+        btn.textContent = "Overujem...";
+
+        var email = document.getElementById("hmAuthEmail").value.trim();
+        var password = document.getElementById("hmAuthPass").value;
+
+        var login = await authClient.auth.signInWithPassword({ email: email, password: password });
+        if (login.error) {
+          btn.textContent = "Prihlásiť sa";
+          errBox.textContent = "❌ Nesprávny e-mail alebo heslo.";
+          errBox.style.display = "block";
+          return;
+        }
+        // Po prihlásení obnovíme stránku, aby si aplikácia načítala zamknuté dáta už s tokenom
+        window.location.reload();
+      });
+
+      logoutBtn.addEventListener("click", async function() {
+        await authClient.auth.signOut();
+        window.location.reload();
+      });
+    })();
+  </script>
 </body>
 </html>
 
